@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrario Recruiter Review (Capstone Prototype)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#fafafa;color:#111827;line-height:1.5}
+.topbar{background:rgba(250,250,250,.92);border-bottom:1px solid #e5e7eb;position:sticky;top:0;z-index:20}
+.topbar .in{max-width:1080px;margin:0 auto;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+.topbar b{font-weight:600}
+.tabs{display:flex;gap:6px}
+.tab{background:none;border:1px solid transparent;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;color:#4b5563;cursor:pointer}
+.tab.on{background:#fff;border-color:#e5e7eb;color:#111827;font-weight:500}
+.pill{font-size:12px;color:#6b7280;border:1px solid #e5e7eb;border-radius:999px;padding:4px 10px;background:#fff;white-space:nowrap}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 18px 60px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:24px;box-shadow:0 1px 2px rgba(17,24,39,.04)}
+.hidden{display:none!important}
+.kicker{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6b7280;font-weight:500}
+h2{font-size:24px;letter-spacing:-.01em;margin:2px 0 14px;font-weight:600}
+h3{font-size:16px;margin:0 0 8px;font-weight:600}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:9px 16px;font-weight:500}
+.primary{background:#111827;color:#fff}.primary:hover{background:#000}
+.ghost{background:#fff;color:#111827;border:1px solid #e5e7eb}.ghost:hover{background:#f9fafb}
+.sm{padding:6px 12px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.ok{background:#dcfce7;color:#166534}.rev{background:#fef3c7;color:#92400e}.no{background:#fee2e2;color:#991b1b}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 14px}
+.kpis div{background:#f9fafb;border:1px solid #f3f4f6;border-radius:10px;padding:10px 12px;font-size:12px;color:#6b7280}
+.kpis b{display:block;font-size:22px;color:#111827;font-weight:600}
+.list{display:flex;flex-direction:column;gap:8px}
+.sub{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1px solid #e5e7eb;padding:10px;border-radius:12px;width:100%;font-weight:400}
+.sub:hover{border-color:#111827}
+.thumb{position:relative;width:88px;height:54px;border-radius:8px;background:#1f2937;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none;overflow:hidden}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb i{position:absolute;bottom:4px;right:5px;font-style:normal;font-size:10px;background:rgba(0,0,0,.6);padding:1px 5px;border-radius:4px;z-index:1}
+.meta{flex:1;display:flex;flex-direction:column;font-size:13px;color:#4b5563}
+.meta b{font-size:15px;color:#111827;font-weight:600}
+.tag{font-size:10.5px;padding:2px 7px;border-radius:999px;font-weight:600;margin-left:4px;vertical-align:2px}
+.t-star{background:#f3f4f6;color:#111827}.t-new{background:#dcfce7;color:#166534}
+.sc{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.sc b{font-size:22px;font-weight:600}
+.note{font-size:12px;color:#9ca3af;margin-top:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.big{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.big small{font-size:22px;color:#9ca3af;font-weight:500}
+.rectile{position:relative;aspect-ratio:16/10;border-radius:12px;background:#111827;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-top:14px}
+.rectile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rectile .face{width:72px;height:72px;border-radius:50%;background:#4b5563;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:22px}
+.ov{position:absolute;font-size:12px;color:#fff;background:rgba(17,24,39,.65);padding:3px 8px;border-radius:6px;z-index:1}
+.bar{margin-bottom:12px;font-size:14px}
+.bar .t{display:flex;justify-content:space-between;font-weight:500}
+.track{height:6px;background:#f3f4f6;border-radius:6px;overflow:hidden;margin-top:5px}
+.fill{height:100%;background:#111827;width:0;transition:width .9s ease}
+table.prof{width:100%;border-collapse:collapse;font-size:13px;border:1px solid #f3f4f6;border-radius:10px}
+table.prof th{text-align:left;width:120px;color:#6b7280;font-weight:400;vertical-align:top;padding:7px 10px;border-bottom:1px solid #f3f4f6}
+table.prof td{padding:7px 10px;border-bottom:1px solid #f3f4f6}
+table.prof a{color:#111827}
+details.tx{margin-top:12px;font-size:13px}
+details.tx summary{cursor:pointer;font-weight:500}
+.msg{padding:8px 12px;border-radius:12px;margin:6px 0;max-width:88%;font-size:13px}
+.msg.bot{background:#f3f4f6}.msg.me{background:#111827;color:#fff;margin-left:auto}
+.quote{border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;margin-bottom:10px;font-size:13.5px;color:#374151;transition:all .3s}
+.quote.lit{border-color:#111827;background:#f9fafb}
+.quote .chip{display:none;margin-top:8px;font-size:11px;background:#111827;color:#fff;padding:2px 8px;border-radius:5px;font-weight:600}
+.quote.lit .chip{display:inline-block}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid #d1d5db;border-top-color:#111827;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-1px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.check{display:inline-block;width:14px;height:14px;border-radius:50%;background:#16a34a;color:#fff;font-size:10px;line-height:14px;text-align:center;margin-right:6px;vertical-align:-2px}
+/* Slack mock */
+.slackapp{border-radius:14px;overflow:hidden;border:1px solid #1f2937;display:grid;grid-template-columns:200px 1fr;min-height:560px;background:#fff}
+.sbar{background:#111827;color:#d1d5db;padding:14px 10px;font-size:13px}
+.sbar .ws{color:#fff;font-weight:700;font-size:15px;padding:0 8px 12px;border-bottom:1px solid #1f2937;margin-bottom:10px}
+.sbar .sec{font-size:11px;color:#9ca3af;margin:12px 8px 4px}
+.sbar .ch{padding:4px 8px;border-radius:6px}
+.sbar .ch.on{background:#374151;color:#fff}
+.smain{display:flex;flex-direction:column}
+.shead{padding:12px 18px;border-bottom:1px solid #e5e7eb}
+.shead b{font-size:15px}.shead div{font-size:12px;color:#6b7280}
+.sfeed{padding:16px 18px;flex:1}
+.daysep{display:flex;align-items:center;gap:10px;font-size:11px;color:#6b7280;margin:10px 0}
+.daysep:before,.daysep:after{content:"";flex:1;height:1px;background:#e5e7eb}
+.smsg{display:flex;gap:10px;margin-bottom:14px;font-size:14px}
+.smsg .av{width:36px;height:36px;border-radius:8px;background:#111827;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.smsg.dim{opacity:.55}
+.smsg .who{font-weight:700}.smsg .app{font-size:10px;background:#f3f4f6;color:#6b7280;padding:1px 4px;border-radius:3px;margin-left:4px;font-weight:600}
+.smsg .time{font-size:12px;color:#9ca3af;margin-left:6px}
+.smsg .bd{white-space:pre-wrap;line-height:1.55}
+.thread{border-left:3px solid #e5e7eb;padding:8px 12px;margin-top:8px;font-size:13px;background:#f9fafb;border-radius:0 8px 8px 0}
+.thread small{color:#6b7280;display:block;font-size:11px}
+.evt{border:1px solid #e5e7eb;border-left:4px solid #16a34a;border-radius:8px;padding:10px 12px;margin-top:8px;font-size:13px;max-width:380px}
+.evt b{display:block}.evt .g{color:#166534;font-size:12px;margin-right:10px}
+/* Calendars */
+.cals{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+.cal{border:1px solid #e5e7eb;border-radius:12px;padding:12px}
+.calhead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.calhead b{font-size:14px}.calhead small{display:block;color:#6b7280;font-size:11px}
+.grid{display:grid;grid-template-columns:40px repeat(5,1fr);font-size:10.5px;color:#6b7280}
+.grid .dh{text-align:center;padding-bottom:4px;line-height:1.2}
+.grid .dh b{display:block;color:#111827;font-size:11px}
+.hours{position:relative;height:320px}
+.hours span{position:absolute;right:6px;transform:translateY(-6px)}
+.col{position:relative;height:320px;border-left:1px solid #f3f4f6;background:repeating-linear-gradient(#fff 0 39px,#f3f4f6 39px 40px);transition:background-color .3s}
+.col.scan{background:repeating-linear-gradient(#eef2f7 0 39px,#e5e7eb 39px 40px)}
+.blk{position:absolute;left:3px;right:3px;background:#e5e7eb;border-radius:4px;font-size:9.5px;color:#6b7280;padding:2px 4px;overflow:hidden}
+.free{position:absolute;left:3px;right:3px;border:2px solid #16a34a;background:#dcfce7;color:#166534;border-radius:4px;font-size:10px;font-weight:600;padding:1px 4px;opacity:0;transform:scale(.9);transition:all .4s}
+.free.show{opacity:1;transform:none}
+.legend{display:flex;gap:16px;justify-content:center;font-size:11px;color:#6b7280;margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+@media (max-width:760px){.two,.cals{grid-template-columns:1fr}.slackapp{grid-template-columns:1fr}.sbar{display:none}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion: reduce){.fill,.free,.quote{transition:none}.spin{animation:none}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="in">
+  <b>Recruiter Review · Internal</b>
+  <div class="tabs">
+    <button class="tab on" id="tab-list" onclick="openList()">Submissions</button>
+    <button class="tab" id="tab-slack" onclick="openSlack()"># recruiter-vetting</button>
+    <button class="tab" id="tab-sched" onclick="openSched()">Scheduling</button>
+  </div>
+  <span class="pill">Capstone prototype for Contrario</span>
+</div></div>
+
+<div class="wrap">
+  <div class="card" id="v-list"></div>
+  <div class="card hidden" id="v-score"></div>
+  <div class="card hidden" id="v-detail"></div>
+  <div class="hidden" id="v-slack"></div>
+  <div class="card hidden" id="v-sched"></div>
+  <p class="note">USC TAC 459 capstone prototype, built for Contrario. Demo data only; all recruiters are fictional. Not affiliated with or endorsed by Contrario. In production, the Grok API scores each transcript and the Slack bot reads both calendars.</p>
+</div>
+
+<script>
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const initials = n => n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const yrs = y => y===null ? 'Experience not given' : y+(y===1?' yr':' yrs');
+const cls = v => v==='Approved'?'ok':v==='Review'?'rev':'no';
+
+const SUBS = [
+ {id:1,name:'Priya Nair',spec:'Tech Recruiter',li:'linkedin.com/in/priya-nair-demo',y:7,exp:'7 yrs · last 3 independent',
+  p1:'Staff ML Engineer at a Series B AI infra startup · Feb 2026',p2:'Founding Full-Stack Engineer at a seed-stage YC company · Oct 2025',
+  src:'GitHub, ML conference speaker lists, referrals',why:'Wants the best AI startup roles in one place',
+  s:[25,25,30,17],total:97,verdict:'Approved',flags:[],strength:'Two placements with a named company and date',when:'2 hours ago',status:'Awaiting review',
+  quotes:["Priya Nair, technical recruiter for ML and infra engineers.","7 years, the last 3 independent.","\"Placed a Staff ML Engineer at a Series B AI infra startup in February 2026.\"","Clear, specific answers with a few short ones."]},
+ {id:99,name:'Jordan Lee',spec:'Tech Recruiter',li:'linkedin.com/in/jordan-lee-demo',y:4,exp:'4 yrs · 2 at an agency and 2 independent',
+  p1:'Senior Backend Engineer at Ramp · Mar 2026',p2:'Founding iOS Engineer at Lumen Health · Sep 2025',
+  src:'LinkedIn Recruiter, GitHub, and referrals (about 40% of hires)',why:'Loves early-stage founders; wants access to top YC roles',
+  s:[25,20,30,20],total:95,verdict:'Approved',flags:[],strength:'Two placements with a named company and date',when:'Just now',status:'Awaiting review',isNew:true,video:true,
+  quotes:["\"Jordan Lee. I'm a technical recruiter focused on software and ML engineers.\"","\"4 years, 2 at an agency and 2 independent.\"","\"In March 2026 I placed a Senior Backend Engineer at Ramp, a Series B fintech.\" · \"In September 2025 I placed a Founding iOS Engineer at Lumen Health.\"","Clear, specific, professional answers across all 7 questions."]},
+ {id:2,name:'Marcus Webb',spec:'GTM Recruiter',li:'linkedin.com/in/marcus-webb-demo',y:5,exp:'5 yrs',
+  p1:'Founding AE at a Series A dev tools company · Jan 2026',p2:'Head of Sales at a Series B fintech · Aug 2025',
+  src:'LinkedIn Recruiter and a private network of top AEs',why:'Wants more founder-direct roles',
+  s:[25,25,30,14],total:94,verdict:'Approved',flags:[],strength:'Two placements with a named company and date',when:'Yesterday',status:'Approved by team',
+  quotes:["\"Marcus Webb, GTM recruiter.\"","\"5 years.\"","\"Founding AE at a Series A dev tools company in January 2026.\"","Specific but brief answers."]},
+ {id:3,name:'Elena Ruiz',spec:'Operations Recruiter',li:'linkedin.com/in/elena-ruiz-demo',y:3,exp:'3 yrs',
+  p1:'BizOps lead at a startup · last spring',p2:'Chief of Staff at a Series A company · no date',
+  src:'Referrals and LinkedIn',why:'Looking for more roles',
+  s:[25,20,15,7],total:67,verdict:'Review',flags:['Placement 1: no company named','Placement 2: no date given','Answers are short or generic'],strength:'3 years of recruiting experience',when:'Yesterday',status:'Awaiting review',
+  quotes:["\"Operations recruiter.\"","\"3 years.\"","\"Placed a BizOps lead at a startup last spring.\" Follow-up on company: \"I'd rather not say.\"","Short answers; declined to name companies."]},
+ {id:4,name:'Tom Becker',spec:'Specialty unclear',li:'',y:1,exp:'About a year',
+  p1:'"Some engineers"',p2:'"A few people at startups"',src:'LinkedIn',why:'Side income',
+  s:[8,12,0,7],total:27,verdict:'Reject',flags:['Specialty is unclear','Less than 2 years of recruiting','Placements have no company or date','No LinkedIn profile given'],strength:'None stood out',when:'2 days ago',status:'Awaiting review',
+  quotes:["\"Tom.\"","\"About a year.\"","\"Some engineers.\" Follow-up: \"Not sure.\"","Very short, vague answers."]}
+];
+const CRIT = [['Specialty fit',25],['Experience',25],['Verified placements',30],['Communication',20]];
+let cur = SUBS.find(s=>s.id===99), filter='All', timers=[];
+function clearT(){ timers.forEach(clearTimeout); timers=[]; }
+function later(fn,ms){ timers.push(setTimeout(fn,ms)); }
+
+function view(id, tab){
+  ['v-list','v-score','v-detail','v-slack','v-sched'].forEach(v=>document.getElementById(v).classList.toggle('hidden', v!==id));
+  ['list','slack','sched'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('on', t===tab));
+  window.scrollTo(0,0);
+}
+
+/* ---------- 1. Submissions list ---------- */
+function openList(){
+  clearT();
+  const list = SUBS.filter(x=>filter==='All'||x.verdict===filter).sort((a,b)=>b.total-a.total);
+  const n = v => SUBS.filter(x=>x.verdict===v).length;
+  document.getElementById('v-list').innerHTML = `
+    <div class="kicker">Contrario team view</div>
+    <h2>Recruiter video submissions</h2>
+    <div class="kpis">
+      <div><b>${SUBS.length}</b>Submissions</div><div><b>${SUBS.filter(x=>x.total>=85).length}</b>Stand-outs (85+)</div>
+      <div><b>${n('Approved')}</b>Approved</div><div><b>${n('Review')}</b>Needs review</div>
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      ${['All','Approved','Review','Reject'].map(f=>`<button class="${f===filter?'primary':'ghost'} sm" onclick="filter='${f}';openList()">${f}</button>`).join('')}
+    </div>
+    <div class="list">${list.map(x=>`
+      <button class="sub" onclick="openSub(${x.id})">
+        <span class="thumb">${x.video?'<img src="media/applicant.jpg" alt="">':esc(initials(x.name))}<i>&#9654; Play</i></span>
+        <span class="meta"><b>${esc(x.name)}${x.total>=85?'<span class="tag t-star">Stand-out</span>':''}${x.isNew?'<span class="tag t-new">New</span>':''}</b>
+          <span>${esc(x.spec)} · ${yrs(x.y)} · ${esc(x.when)}</span><span style="color:#9ca3af">${esc(x.status)}</span></span>
+        <span class="sc"><b>${x.total}</b><span class="badge ${cls(x.verdict)}">${x.verdict}</span></span>
+      </button>`).join('') || '<p>No submissions here.</p>'}</div>
+    <p class="note">Sorted by AI score, highest first. Each new submission is also posted to #recruiter-vetting.</p>`;
+  view('v-list','list');
+}
+function openSub(id){ cur = SUBS.find(s=>s.id===id); if(cur.isNew){ cur.isNew=false; openScore(); } else openDetail(); }
+
+/* ---------- 2. LLM scoring ---------- */
+function openScore(){
+  clearT();
+  const x = cur;
+  document.getElementById('v-score').innerHTML = `
+    <div class="row" style="justify-content:space-between">
+      <div><div class="kicker">LLM scoring</div><h2 style="margin-bottom:6px">${esc(x.name)} · video interview</h2></div>
+      <span class="pill" id="scState"><span class="spin"></span>Analyzing transcript</span>
+    </div>
+    <div class="two">
+      <div><div class="kicker" style="margin-bottom:8px">Interview transcript</div>
+        ${x.quotes.map((q,i)=>`<div class="quote" id="q${i}">${esc(q)}<br><span class="chip">${CRIT[i][0]}</span></div>`).join('')}
+      </div>
+      <div><div class="kicker" style="margin-bottom:8px">Score breakdown</div>
+        <div class="big" style="margin-bottom:18px"><span id="scNum">0</span><small>/100</small></div>
+        ${CRIT.map((c,i)=>`<div class="bar"><div class="t"><span>${c[0]}</span><span id="sv${i}">0/${c[1]}</span></div><div class="track"><div class="fill" id="sf${i}"></div></div></div>`).join('')}
+        <div class="row" style="margin-top:18px"><button class="primary" id="scDone" onclick="openDetail()" disabled style="opacity:.4">View full submission</button></div>
+      </div>
+    </div>`;
+  view('v-score','list');
+  let total=0;
+  CRIT.forEach((c,i)=>{
+    later(()=>{
+      document.getElementById('q'+i).classList.add('lit');
+      document.getElementById('sf'+i).style.width = (x.s[i]/c[1]*100)+'%';
+      document.getElementById('sv'+i).textContent = x.s[i]+'/'+c[1];
+      const from=total; total+=x.s[i]; countUp(from,total);
+    }, 900 + i*1300);
+  });
+  later(()=>{
+    document.getElementById('scState').innerHTML='<span class="check">&#10003;</span>Scored · '+x.verdict;
+    const b=document.getElementById('scDone'); b.disabled=false; b.style.opacity=1;
+  }, 900 + CRIT.length*1300 + 300);
+}
+function countUp(a,b){
+  const el=document.getElementById('scNum'); const t0=performance.now();
+  (function step(t){ const k=Math.min(1,(t-t0)/700); if(el) el.textContent=Math.round(a+(b-a)*k); if(k<1) requestAnimationFrame(step); })(t0);
+}
+
+/* ---------- 3. Submission detail ---------- */
+function openDetail(){
+  clearT();
+  const x=cur;
+  document.getElementById('v-detail').innerHTML = `
+    <div class="two">
+      <div>
+        <button class="ghost sm" onclick="openList()">Back to all submissions</button>
+        <div class="kicker" style="margin-top:14px">Contrario team view · Video submission</div>
+        <h2 style="margin-bottom:6px">${esc(x.name)}</h2>
+        <div class="row"><span class="big">${x.total}/100</span><span class="badge ${cls(x.verdict)}">${x.verdict}</span></div>
+        <div class="rectile">
+          ${x.video?'<video src="media/applicant.mp4" poster="media/applicant.jpg" controls muted playsinline></video>':`<span class="face">${esc(initials(x.name))}</span>`}
+          <span class="ov" style="top:10px;left:10px">Recording · ${x.video?'6':'5'} min</span>
+          <span class="ov" style="bottom:10px;left:10px">${esc(x.name)} · video interview</span>
+        </div>
+      </div>
+      <div>
+        ${CRIT.map((c,i)=>`<div class="bar"><div class="t"><span>${c[0]}</span><span>${x.s[i]}/${c[1]}</span></div><div class="track"><div class="fill" style="width:${x.s[i]/c[1]*100}%"></div></div></div>`).join('')}
+        <h3 style="margin-top:14px">Flags</h3>
+        ${x.flags.length?'<ul style="margin:0 0 12px;padding-left:18px;font-size:13px">'+x.flags.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>':'<p style="margin:0 0 12px;font-size:13px;color:#6b7280">None</p>'}
+        <table class="prof">
+          <tr><th>Specialty</th><td>${esc(x.spec)}</td></tr>
+          <tr><th>Experience</th><td>${esc(x.exp)}</td></tr>
+          <tr><th>LinkedIn</th><td>${x.li?'<a href="https://'+esc(x.li)+'">'+esc(x.li)+'</a>':'<span style="color:#991b1b">Not provided</span>'}</td></tr>
+          <tr><th>Placement 1</th><td>${esc(x.p1)}</td></tr>
+          <tr><th>Placement 2</th><td>${esc(x.p2)}</td></tr>
+          <tr><th>Sourcing</th><td>${esc(x.src)}</td></tr>
+          <tr><th>Why Contrario</th><td>${esc(x.why)}</td></tr>
+        </table>
+        <div class="row" style="margin-top:14px">
+          <button class="primary" onclick="openSlack()">Open Slack alert</button>
+          <button class="ghost" onclick="openScore()">Replay AI scoring</button>
+        </div>
+      </div>
+    </div>`;
+  view('v-detail','list');
+}
+
+/* ---------- 4. Slack ---------- */
+let slackState = 'new'; // new | approved | booked | overridden
+function alertText(x){ return `New recruiter interview: ${x.verdict}
+Name: ${x.name}
+Specialty: ${x.spec} | Experience: ${yrs(x.y)}
+Score: ${x.total}/100
+Top strength: ${x.strength}
+Flags: ${x.flags.length?x.flags.join('; '):'None'}`; }
+function openSlack(){
+  clearT();
+  const x=cur, first=x.name.split(' ')[0];
+  let actions='';
+  if(slackState==='new') actions=`<div class="row" style="margin-top:8px"><button class="primary sm" onclick="approve()">Approve</button><button class="ghost sm" onclick="override()">Override</button></div>`;
+  if(slackState==='overridden') actions=`<div style="margin-top:8px;font-size:13px;color:#92400e">Team overrode the AI. ${esc(first)} will not be scheduled.</div>`;
+  if(slackState==='approved'||slackState==='booked') actions=`<div style="margin-top:8px;font-size:13px;color:#166534;font-weight:600"><span class="check">&#10003;</span>Team approved this recruiter.</div>
+     <div class="thread"><small>Recruiter Vetting Bot · thread reply</small>Approved. Checking the Contrario team's calendar and ${esc(first)}'s availability to find a time for an onboarding call...</div>`;
+  const booked = slackState==='booked' ? `
+    <div class="smsg"><div class="av">RV</div><div><span class="who">Recruiter Vetting Bot</span><span class="app">APP</span><span class="time">9:43 AM</span>
+      <div class="bd">Found a time that works for both sides.
+Onboarding call: ${esc(x.name)} + Contrario team
+When: Thu, Nov 19 · 2:00 PM PT (30 min)
+Calendar invites sent to ${esc(first)} and the Contrario team.</div>
+      <div class="evt"><b>Onboarding call · ${esc(x.name)} + Contrario team</b><span style="font-size:12px;color:#6b7280">Thursday, Nov 19 · 2:00 – 2:30 PM PT</span><br>
+        <span class="g">&#10003; Invite sent to ${esc(x.name)}</span><span class="g">&#10003; Invite sent to Contrario team</span></div>
+    </div></div>` : '';
+  const other = SUBS.find(s=>s.id===2);
+  document.getElementById('v-slack').innerHTML = `
+    <div class="slackapp">
+      <div class="sbar"><div class="ws">Contrario <span style="font-weight:400;font-size:11px;color:#9ca3af">(demo)</span></div>
+        <div class="sec">Channels</div><div class="ch"># general</div><div class="ch on"># recruiter-vetting</div><div class="ch"># onboarding</div>
+        <div class="sec">Apps</div><div class="ch">Recruiter Vetting Bot</div></div>
+      <div class="smain">
+        <div class="shead"><b># recruiter-vetting</b><div>New recruiter interviews, scored and posted by the vetting bot</div></div>
+        <div class="sfeed">
+          <div class="daysep">Yesterday</div>
+          <div class="smsg dim"><div class="av">RV</div><div><span class="who">Recruiter Vetting Bot</span><span class="app">APP</span><span class="time">4:12 PM</span>
+            <div class="bd">New recruiter interview: ${other.verdict} · ${other.name} · ${other.spec} · Score: ${other.total}/100</div></div></div>
+          <div class="daysep">Today</div>
+          <div class="smsg"><div class="av">RV</div><div><span class="who">Recruiter Vetting Bot</span><span class="app">APP</span><span class="time">9:41 AM</span>
+            <div class="bd"><b>${esc(alertText(x).split('\n')[0])}</b>
+${esc(alertText(x).split('\n').slice(1).join('\n'))}</div>${actions}</div></div>
+          ${booked}
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">${slackState==='booked'?'<button class="ghost sm" onclick="resetFlow()">Reset demo</button>':''}<button class="ghost sm" onclick="openDetail()">View ${esc(first)}'s submission</button></div>`;
+  view('v-slack','slack');
+}
+function approve(){ slackState='approved'; cur.status='Approved · scheduling'; openSlack(); later(()=>openSched(true), 2200); }
+function override(){ slackState='overridden'; cur.status='Not moving forward'; openSlack(); }
+function resetFlow(){ slackState='new'; cur.status='Awaiting review'; openSlack(); }
+
+/* ---------- 5. Scheduling ---------- */
+const DAYS=[['Mon','Nov 16'],['Tue','Nov 17'],['Wed','Nov 18'],['Thu','Nov 19'],['Fri','Nov 20']];
+const CAL_R={0:[[9,11],[11,12.5],[13,17]],1:[[9,12],[12,15.5],[15.5,17]],2:[[9,11],[11,13],[13,15],[15,17]],3:[[9,10.5],[12,13],[15,16]],4:[[10,12],[14,17]]};
+const CAL_T={0:[[9,10],[10.5,13],[15,17]],1:[[9,10],[10,12],[12,16]],2:[[9,11],[11,13],[15,17]],3:[[9,9.5],[9.5,10.5],[10.5,11.5],[11.5,12],[13,13.75],[16,16.5]],4:[[9,10],[12,14]]};
+const PX=40, START=9;
+function calHTML(who,sub,cal,key){
+  return `<div class="cal"><div class="calhead"><div><b>${esc(who)}</b><small>${sub}</small></div><span class="pill">Nov 16 – 20 · PT</span></div>
+    <div class="grid"><div></div>${DAYS.map(d=>`<div class="dh"><b>${d[0]}</b>${d[1]}</div>`).join('')}
+      <div class="hours">${[9,10,11,12,13,14,15,16].map(h=>`<span style="top:${(h-START)*PX}px">${h>12?h-12:h} ${h>=12?'PM':'AM'}</span>`).join('')}</div>
+      ${DAYS.map((d,i)=>`<div class="col" id="${key}c${i}">${cal[i].map(b=>`<div class="blk" style="top:${(b[0]-START)*PX+1}px;height:${(b[1]-b[0])*PX-2}px">Busy</div>`).join('')}
+        ${i===3?`<div class="free" id="${key}free" style="top:${(14-START)*PX+1}px;height:${PX/2-2}px">2:00 PM</div>`:''}</div>`).join('')}
+    </div></div>`;
+}
+function openSched(auto){
+  clearT();
+  const x=cur, first=x.name.split(' ')[0];
+  document.getElementById('v-sched').innerHTML = `
+    <div class="row" style="justify-content:space-between">
+      <div><div class="kicker">Recruiter Vetting Bot · Scheduling</div><h2 style="margin-bottom:4px">Finding a time for ${esc(first)}'s onboarding call</h2></div>
+      <span class="pill" id="schState"><span class="spin"></span>Checking ${esc(first)}'s and the Contrario team's calendars...</span>
+    </div>
+    <div class="cals">${calHTML(x.name,'Recruiter calendar',CAL_R,'r')}${calHTML('Contrario team','Team calendar',CAL_T,'t')}</div>
+    <div class="legend"><span><i style="background:#e5e7eb"></i>Busy</span><span><i style="background:#dcfce7;border:1px solid #16a34a"></i>Shared open slot</span></div>
+    <div class="row" style="margin-top:14px;justify-content:center"><button class="primary hidden" id="bookBtn" onclick="book()">Book and notify both sides in Slack</button></div>`;
+  view('v-sched','sched');
+  [0,1,2,3].forEach(i=>{
+    later(()=>{ ['r','t'].forEach(k=>{ for(let j=0;j<5;j++) document.getElementById(k+'c'+j).classList.toggle('scan', j===i); }); }, 400 + i*700);
+  });
+  later(()=>{
+    ['r','t'].forEach(k=>{ document.getElementById(k+'c3').classList.remove('scan'); document.getElementById(k+'free').classList.add('show'); });
+    document.getElementById('schState').innerHTML='<span class="check">&#10003;</span>Shared open slot: <b style="margin-left:4px">Thu, Nov 19 · 2:00 PM PT</b>&nbsp;(30 min)';
+    document.getElementById('bookBtn').classList.remove('hidden');
+    if(auto) later(book, 2200);
+  }, 400 + 4*700);
+}
+function book(){ slackState='booked'; cur.status='Approved · onboarding booked Thu 2:00 PM'; openSlack(); }
+
+openList();
+</script>
+</body>
+</html>
