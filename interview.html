@@ -110,6 +110,17 @@
   .new{font-size:11px;background:#eaf3de;color:#27500a;padding:2px 7px;border-radius:999px;font-weight:600}
   @media (max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
   ul.flags{margin:6px 0 0;padding-left:20px;font-size:14px}
+  .recbar{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}
+  .recbtn{display:flex;align-items:center;gap:10px;background:#111827;color:#fff;border-radius:999px;padding:14px 22px;font-size:16px;font-weight:600;min-height:52px}
+  .recbtn .recdot{width:14px;height:14px;border-radius:50%;background:#e24b4a}
+  .recbtn.on{background:#b91c1c}.recbtn.on .recdot{border-radius:3px;background:#fff}
+  .recbtn:disabled{opacity:.4;cursor:default}
+  .rectime{font-size:13px;color:#6b7280}
+  .linkbar{display:flex;gap:8px;margin-top:12px}
+  .linkbar input{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #d1d5db;border-radius:10px;min-height:48px}
+  .linkbar input:focus{outline:2px solid #d1d5db;border-color:#111827}
+  .linkbar.hidden{display:none}
+  .camoff{bottom:auto!important;top:10px;right:10px;left:auto;max-width:60%;text-align:right;font-size:11px;color:#6b7280!important}
 </style>
 </head>
 <body>
@@ -133,28 +144,30 @@
     <div class="caption" id="caption" aria-live="polite"><small>Interviewer</small><span id="capText">Connecting...</span></div>
     <div class="caprow"><span>Live captions</span><span class="r"><button class="ghost" id="voiceBtn" style="padding:5px 10px;font-size:12px" onclick="toggleVoice()">Interviewer voice: On</button><span id="qcount"></span></span></div>
     <div class="chat" id="chat"></div>
-    <form class="input" id="form">
-      <textarea id="answer" placeholder="Answer here (live captions of what you say)..." aria-label="Your answer"></textarea>
-      <button class="primary" type="submit">Send</button>
+    <form class="linkbar hidden" id="linkForm">
+      <input id="linkIn" type="text" inputmode="url" autocomplete="url" placeholder="linkedin.com/in/your-name" aria-label="Your LinkedIn profile URL">
+      <button class="primary" type="submit">Submit</button>
     </form>
+    <div class="recbar" id="recBar">
+      <button type="button" class="recbtn" id="recBtn" onclick="toggleRec()"><span class="recdot" id="recDot"></span><span id="recLbl">Record answer</span></button>
+      <span class="rectime" id="recTime">Video answers only · up to 2:00</span>
+    </div>
     <div class="err" id="err"></div>
   </div>
 
   <div class="card hidden" id="results"></div>
   <div class="card hidden" id="team"></div>
 
-  <p class="note">Prototype for the USC TAC 459 capstone. In this demo, the browser frame blocks camera and microphone, so answers are typed as live captions. The demo recruiter footage is from the team's concept video. The production version records the recruiter's webcam and sends it to Contrario's team dashboard, where it's scored by the Grok API. Demo data only. Not affiliated with or endorsed by Contrario.</p>
+  <p class="note">Prototype for the USC TAC 459 capstone. Every answer is recorded on video. If your browser blocks the camera in this preview, demo footage and a sample transcript are used instead. The demo recruiter footage is from the team's concept video. The production version records the recruiter's webcam and sends it to Contrario's team dashboard, where it's scored by the Grok API. Demo data only. Not affiliated with or endorsed by Contrario.</p>
 </div>
 
 <script>
 const QUESTIONS = [
-  {k:"name", q:"Thanks for your interest in joining Contrario! This takes about 5 minutes.\n\nFirst: what's your full name and your recruiting specialty (for example: tech, GTM, or operations)?"},
-  {k:"linkedin", q:"What's your LinkedIn profile URL?"},
+  {k:"name", q:"Hi! Thanks for joining Contrario's recruiter interview. It's 5 quick questions.\n\nFirst: what's your name, and what kind of roles do you recruit for (for example: tech, GTM, or operations)?"},
+  {k:"linkedin", q:"Great. What's your LinkedIn profile URL?"},
   {k:"years", q:"How many years have you been recruiting?"},
   {k:"p1", q:"Tell me about a recent placement: what role, what company, and when?"},
-  {k:"p2", q:"Tell me about one more placement you're proud of."},
-  {k:"source", q:"How do you find candidates?"},
-  {k:"why", q:"Last one: why do you want to join Contrario?"}
+  {k:"why", q:"Last one: why do you want to recruit with Contrario?"}
 ];
 const SCRIPTS = {
   strong: [
@@ -162,8 +175,6 @@ const SCRIPTS = {
     "linkedin.com/in/jordan-lee-demo",
     "4 years, 2 at an agency and 2 independent.",
     "In March 2026 I placed a Senior Backend Engineer at Ramp, a Series B fintech.",
-    "In September 2025 I placed a Founding iOS Engineer at Lumen Health, a seed-stage consumer app.",
-    "Mostly LinkedIn Recruiter and GitHub, plus referrals from engineers I've placed before. About 40% of my hires come from referrals.",
     "I love working with early-stage founders, and Contrario gives me access to the best YC roles in one place."
   ],
   weak: [
@@ -171,18 +182,21 @@ const SCRIPTS = {
     "I don't have it handy.",
     "a while",
     "I've placed lots of people.",
-    "Some engineers.",
-    "LinkedIn.",
     "Money."
   ]
 };
 
 let qi = 0, followed = false, answers = {}, busy = false, transcript = [];
 const chat = document.getElementById('chat');
-const form = document.getElementById('form');
-const ta = document.getElementById('answer');
 const err = document.getElementById('err');
 
+function inputMode(){
+  const k = QUESTIONS[Math.min(qi,QUESTIONS.length-1)].k;
+  const link = k==='linkedin' && qi<QUESTIONS.length;
+  document.getElementById('linkForm').classList.toggle('hidden', !link);
+  document.getElementById('recBar').style.display = link ? 'none' : 'flex';
+  if(link) setTimeout(()=>{ try{document.getElementById('linkIn').focus()}catch(e){} }, 50);
+}
 function add(text, who, extra){
   const d = document.createElement('div');
   d.className = 'msg ' + who + (extra ? ' ' + extra : '');
@@ -191,6 +205,7 @@ function add(text, who, extra){
   onStage(who, text);
   chat.appendChild(d);
   chat.scrollTop = chat.scrollHeight;
+  if(who.indexOf('bot')===0) inputMode();
 }
 
 let voice = true, t0 = 0, tick = null, lastFollow = false;
@@ -234,7 +249,7 @@ function startInterview(){
   document.getElementById('meFace').textContent='You'; document.getElementById('meLbl').textContent='Recruiter applicant';
   camOn(false); try{document.querySelector('#aiTile video').play()}catch(e){}
   startTimer();
-  add(QUESTIONS[0].q,'bot'); ta.focus();
+  add(QUESTIONS[0].q,'bot'); document.getElementById('recBtn').disabled=false; requestCamera();
 }
 
 const hasYear = s => /\b(19|20)\d{2}\b/.test(s) || /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i.test(s) || /\b(last|this) (year|month|quarter|spring|summer|fall|winter)\b/i.test(s);
@@ -272,16 +287,85 @@ function handle(text){
   }
 }
 
-form.addEventListener('submit', e=>{
-  e.preventDefault();
-  if (busy) return;
-  const t = ta.value.trim();
-  if (!t){ err.textContent = "Type an answer first."; return; }
-  err.textContent=''; ta.value='';
-  handle(t);
+let stream=null, liveCam=false, recording=false, recT0=0, recTick=null, recog=null, heard='';
+async function requestCamera(){
+  if(liveCam) { camOn(true); return; }
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+    const v=document.getElementById('meCam'); v.removeAttribute('src'); v.srcObject=stream; v.muted=true;
+    liveCam=true; camOn(true);
+  }catch(e){
+    liveCam=false;
+    document.getElementById('camOff').textContent='Camera and mic blocked in this preview. Demo footage plays while you record.';
+  }
+}
+document.getElementById('linkForm').addEventListener('submit', e=>{
+  e.preventDefault(); if(busy) return;
+  const inp=document.getElementById('linkIn'); const v=inp.value.trim();
+  if(!v){ err.textContent='Paste your LinkedIn URL first.'; return; }
+  err.textContent=''; inp.value=''; handle(v);
 });
-ta.addEventListener('input', ()=>{ err.textContent=''; });
-ta.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); form.requestSubmit(); }});
+function toggleRec(){ if(busy) return; recording ? stopRec() : startRec(); }
+function startRec(){
+  err.textContent='';
+  recording=true; heard=''; micNote='';
+  camOn(true);
+  document.getElementById('meTile').classList.add('speaking');
+  document.getElementById('aiTile').classList.remove('speaking');
+  const b=document.getElementById('recBtn'); b.classList.add('on'); document.getElementById('recLbl').textContent='Stop & submit answer';
+  document.querySelector('#caption small').textContent='You';
+  document.getElementById('capText').textContent='Recording…';
+  recT0=Date.now(); clearInterval(recTick);
+  recTick=setInterval(()=>{ const s=Math.floor((Date.now()-recT0)/1000); document.getElementById('recTime').textContent='● Recording '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' / 2:00'; if(s>=120) stopRec(); },250);
+  startListening();
+}
+let micNote='';
+function startListening(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ micNote='This browser can’t transcribe speech. Use Chrome.'; return; }
+  try{
+    recog=new SR(); recog.continuous=true; recog.interimResults=true; recog.lang='en-US';
+    let finalText='';
+    recog.onresult=(e)=>{
+      let interim='';
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        const r=e.results[i];
+        if(r.isFinal) finalText+=r[0].transcript+' '; else interim+=r[0].transcript;
+      }
+      heard=(finalText+interim).trim();
+      document.getElementById('capText').textContent=heard||'Listening…';
+    };
+    recog.onerror=(e)=>{ if(e.error==='not-allowed'||e.error==='service-not-allowed') micNote='Microphone is blocked in this preview, so I can’t hear you.'; else if(e.error==='network') micNote='Speech service unreachable (no internet?).'; if(micNote) document.getElementById('capText').textContent='🎙 '+micNote+' Open the page in its own Chrome tab to use your voice.'; };
+    recog.onend=()=>{ if(recording && !micNote){ try{ recog.start(); }catch(err){} } };
+    recog.start();
+    document.getElementById('capText').textContent='Listening…';
+  }catch(e){ micNote='Couldn’t start speech capture here.'; }
+}
+function demoAnswer(){
+  const last=chat.lastChild;
+  if(last && last.classList.contains('follow')) return 'It was at Ramp, a Series B fintech, in March 2026.';
+  return SCRIPTS.strong[qi] || "That's everything, thank you.";
+}
+function stopRec(){
+  if(!recording) return;
+  recording=false; clearInterval(recTick);
+  try{ recog && recog.stop(); }catch(e){}
+  const b=document.getElementById('recBtn'); b.classList.remove('on'); document.getElementById('recLbl').textContent='Record answer';
+  document.getElementById('recTime').textContent='Video answers only · up to 2:00';
+  document.getElementById('meTile').classList.remove('speaking');
+  if(!liveCam) camOn(false);
+  b.disabled=true;
+  setTimeout(()=>{
+    const said=(heard||'').trim();
+    if(said){ handle(said); }
+    else {
+      const note = micNote || 'I didn’t catch any speech.';
+      err.textContent = note + ' Using a sample answer for this demo. Open the page in its own Chrome tab to use your voice.';
+      handle(demoAnswer());
+    }
+    b.disabled = qi>=QUESTIONS.length;
+  }, 700);
+}
 
 function camOn(on){
   const v=document.getElementById('meCam'); if(!v) return;
@@ -292,7 +376,7 @@ function camOn(on){
 function autoRun(kind){
   startInterview(); busy = true; camOn(kind==='strong');
   const lines = SCRIPTS[kind].slice();
-  const followAnswers = kind==='weak' ? ["Recruiting.","Will send later.","Some years.","A startup.","Not sure.","Just LinkedIn.","To earn more."] : [];
+  const followAnswers = kind==='weak' ? ["Recruiting.","Will send later.","Some years.","A startup.","To earn more."] : [];
   let fi = 0;
   function next(){
     if (qi >= QUESTIONS.length){ busy=false; return; }
@@ -335,13 +419,10 @@ function score(){
   if (y===null) flags.push("Years of experience not given");
   else if (y<2) flags.push("Less than 2 years of recruiting");
   let plc = 0;
-  ['p1','p2'].forEach((k,i)=>{
-    const a = answers[k]||'';
-    const c = hasCompany(a), d = hasYear(a);
-    plc += (c?7.5:0) + (d?7.5:0);
-    if (!c) flags.push("Placement "+(i+1)+": no company named");
-    if (!d) flags.push("Placement "+(i+1)+": no date given");
-  });
+  { const a = answers.p1||''; const c = hasCompany(a), d = hasYear(a);
+    plc = (c?15:0) + (d?15:0);
+    if (!c) flags.push("Placement: no company named");
+    if (!d) flags.push("Placement: no date given"); }
   if (!/linkedin\.com\/in\//i.test(answers.linkedin||'')) flags.push("No LinkedIn profile given");
   const lens = QUESTIONS.filter(q=>q.k!=='linkedin').map(q=>(answers[q.k]||'').length);
   const avg = lens.reduce((a,b)=>a+b,0)/lens.length;
@@ -365,7 +446,7 @@ function showDone(){
 }
 function showResults(){
   const r = score(), name = getName(), spec = getSpecialty();
-  const strength = r.plc>=25 ? "Two placements with a named company and date" :
+  const strength = r.plc>=25 ? "A placement with a named company and date" :
                    r.exp>=20 ? (r.y+" years of recruiting experience") :
                    r.spec===25 ? "Clear recruiting specialty" : "None stood out";
   const liM = (answers.linkedin||'').match(/(https?:\/\/)?(www\.)?linkedin\.com\/in\/[\w-]+/i);

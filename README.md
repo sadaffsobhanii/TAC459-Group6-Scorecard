@@ -15,7 +15,9 @@ Built for [Contrario](https://contrario.ai) (YC W25) as part of USC's TAC 459 Ge
 | **Recruiter Video Interview** | Recruiters applying to join Contrario (external) | [Open demo](https://claude.ai/artifact/U24NR1r5xSi2xqqT3KoknC) |
 | **Recruiter Review** | Contrario's team reviewing applicants (internal) | [Open demo](https://claude.ai/artifact/B6EiWpgcTEKsN4U4gKq9rg) |
 
-🎥 **Demo video:** [add link]
+🎥 **Demo video:** [Watch on Google Drive](https://drive.google.com/file/d/1fOomVzQO0lSJMLhZawkHAg8gvkhPRQhN/view?usp=sharing)
+
+📋 **Scoring rubric:** [docs/scoring-rubric.md](docs/scoring-rubric.md)
 
 ---
 
