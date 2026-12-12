@@ -29,7 +29,7 @@ Contrario has screened **10,000+ recruiters**, mostly by hand. That's slow and i
 
 An AI interview that every recruiter takes before joining. The AI:
 
-1. **Interviews** each applicant with 7 questions on video
+1. **Interviews** each applicant with 5 questions on video
 2. **Follows up** when an answer is vague (*"Which company was that placement at?"*)
 3. **Scores** the interview out of 100 and writes a scorecard
 4. **Sorts** applicants into **Approved / Review / Reject** and flags risks
@@ -46,7 +46,7 @@ An AI interview that every recruiter takes before joining. The AI:
 Recruiter applies
       │
       ▼
-AI video interview (7 questions + follow-ups on vague answers)
+AI video interview (5 questions + follow-ups on vague answers)
       │
       ▼
 LLM scores the transcript ──► Scorecard + flags
