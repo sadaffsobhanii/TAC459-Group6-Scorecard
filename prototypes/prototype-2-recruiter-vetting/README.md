@@ -118,15 +118,15 @@ Slack alert in #recruiter-vetting
 No install needed.
 
 ```bash
-git clone https://github.com/sadaffsobhanii/TAC-459---prototype-2.git
-cd TAC-459---prototype-2
+git clone https://github.com/sadaffsobhanii/TAC459-Group6-Scorecard.git
+cd TAC459-Group6-Scorecard
 open interview.html     # external page (Mac). On Windows: start interview.html
 open review.html        # internal page
 ```
 
 ### Repo structure
 ```
-TAC-459---prototype-2/
+TAC459-Group6-Scorecard/
 ├── README.md
 ├── interview.html      # External: recruiter video interview
 ├── review.html         # Internal: Contrario team review dashboard

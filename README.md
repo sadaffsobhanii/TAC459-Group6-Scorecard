@@ -173,8 +173,8 @@ final-product/
 The site is static HTML and JavaScript, so there's nothing to install.
 
 ```bash
-git clone https://github.com/sadaffsobhanii/TAC-459---prototype-2.git
-cd TAC-459---prototype-2/final-product
+git clone https://github.com/sadaffsobhanii/TAC459-Group6-Scorecard.git
+cd TAC459-Group6-Scorecard/final-product
 
 # 1. Landing site
 cd landing && python3 -m http.server 8000      # open http://localhost:8000
