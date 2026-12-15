@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0B0F19">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scorecard">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+
+<title>Scorecard · Recruiters vetted in minutes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#111827;background:#FAFAFA}
+a{color:#111827}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.eyebrow{margin:0;font-size:13px;font-weight:500;letter-spacing:1.5px;color:#6B7280}
+h2{margin:0;font-size:clamp(32px,5vw,44px);letter-spacing:-1px;line-height:1.1;font-weight:500}
+.lead{margin:0;font-size:17px;line-height:1.6;color:#4B5563}
+.btn{display:inline-block;text-decoration:none;background:#111827;color:#F9FAFB;padding:12px 20px;border-radius:8px;font-weight:500;font-size:15px;border:0;cursor:pointer}
+.btn.ghost{background:#FFFFFE;color:#111827;border:1px solid #D1D5DB}
+section{border-top:1px solid #E5E7EB}
+.pad{padding:112px 0}
+header{position:sticky;top:0;z-index:10;background:#0B0F19;border-bottom:1px solid #1F2937}
+header .in{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 24px;max-width:1120px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:500;font-size:17px;color:#F9FAFB}
+.brand span{width:26px;height:26px;border-radius:6px;border:1.5px solid #F9FAFB;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:24px;align-items:center;font-size:14px}
+nav a{text-decoration:none;color:#D1D5DB}
+nav a.cta{background:#F9FAFB;color:#111827;padding:9px 14px;border-radius:8px;font-weight:500}
+.hero{background:#0B0F19;color:#F9FAFB;min-height:calc(100vh - 56px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:96px 24px 80px;gap:20px;border:0}
+.hero h1{margin:0;font-size:clamp(44px,9vw,72px);line-height:1.05;letter-spacing:-2px;font-weight:500;min-height:1.1em}
+.caret{display:inline-block;width:3px;height:.85em;background:#F9FAFB;margin-left:6px;vertical-align:-.08em;animation:blink 1s step-end infinite}
+.line2{margin:0;font-size:clamp(28px,5.5vw,44px);letter-spacing:-1px;color:#9CA3AF;opacity:0;transform:translateY(8px);transition:all .8s ease-out;min-height:1.3em}
+.line2.show{opacity:1;transform:none}
+.demo{position:relative;width:100%;max-width:960px;aspect-ratio:16/9;margin-top:48px;border-radius:16px;overflow:hidden;background:#111827;border:1px solid #1F2937;opacity:0;transform:translateY(12px);transition:all .8s ease-out}
+.demo.show{opacity:1;transform:none}
+.demo video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.demoPlay{position:absolute;inset:0;border:0;background:rgba(11,15,25,.72);color:#F9FAFB;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;font-family:inherit}
+.demoPlay .play{width:72px;height:72px;border-radius:50%;border:1px solid #6B7280;display:flex;align-items:center;justify-content:center}
+.demo.playing .demoPlay{display:none}
+@keyframes blink{50%{opacity:0}}
+.marquee{background:#0B0F19;border-top:1px solid #1F2937;overflow:hidden;padding:18px 0}
+.mq{display:flex;gap:56px;width:max-content;font-weight:500;font-size:14px;letter-spacing:1.5px;color:#9CA3AF;white-space:nowrap;animation:mq 40s linear infinite}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.about{text-align:center;border:0}
+.about .in{max-width:820px;margin:0 auto;padding:120px 24px;display:flex;flex-direction:column;align-items:center;gap:24px}
+.badge{border:1px solid #D1D5DB;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:500;letter-spacing:1.5px;color:#374151;background:#FFFFFE}
+.white{background:#FFFFFE}
+.cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;width:100%;max-width:1040px;text-align:left}
+.cards2 a{text-decoration:none;border:1px solid #E5E7EB;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:10px;background:#FAFAFA}
+.video{background:#0B0F19;border-radius:16px;aspect-ratio:16/7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#F9FAFB;text-align:center;padding:16px}
+.video .play{width:64px;height:64px;border-radius:50%;border:1px solid #4B5563;display:flex;align-items:center;justify-content:center}
+.stepper{display:flex;flex-wrap:wrap;gap:56px;align-items:center;justify-content:center}
+.phone{width:260px;flex:none;background:#111827;border-radius:36px;padding:9px;box-shadow:0 24px 48px rgba(17,24,39,.1)}
+.screen{background:#FAFAFA;border-radius:28px;padding:20px 16px;height:440px;display:flex;flex-direction:column;gap:12px}
+.screen .top{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:500}
+.screen .tg{font-size:9px;font-weight:500;letter-spacing:1px;border:1px solid #D1D5DB;border-radius:4px;padding:3px 6px;color:#4B5563}
+.l{margin:0;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45}
+.lB{background:#FFFFFE;border:1px solid #E5E7EB}.lM{align-self:flex-end;background:#111827;color:#F9FAFB;max-width:180px}
+.lF{background:#FFFFFE;border:1px solid #111827}.lK{background:#F3F4F6;color:#374151}
+.lG{border:1px solid #A7D3B5;background:#F0F9F3;color:#166534;font-weight:500;text-align:center}
+.copy{flex:0 1 380px;display:flex;flex-direction:column;gap:16px}
+.copy .big{margin:0;font-size:26px;line-height:1.3;letter-spacing:-.5px;font-weight:500}
+.ctrls{display:flex;gap:14px;align-items:center;margin-top:8px}
+.arrow{width:44px;height:44px;border-radius:8px;border:1px solid #D1D5DB;background:#FFFFFE;font-size:16px;cursor:pointer}
+.arrow.dark{background:#111827;color:#F9FAFB;border:0}
+.dot{width:8px;height:4px;border-radius:2px;background:#D1D5DB}.dot.on{width:24px;background:#111827}
+.fade{animation:fd .5s ease-out}@keyframes fd{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.seg{min-height:40px;padding:0 16px;border-radius:8px;font:500 14px Inter,sans-serif;background:#FFFFFE;color:#374151;border:1px solid #D1D5DB;cursor:pointer}
+.seg.on{background:#111827;color:#F9FAFB;border-color:#111827}
+.queue{border:1px solid #E5E7EB;border-radius:12px;overflow:hidden;background:#FAFAFA}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:16px 20px;border-bottom:1px solid #E5E7EB}
+.row:last-child{border-bottom:0}
+.pill{font-weight:500;font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid}
+.strong{border-color:#A7D3B5;background:#F0F9F3;color:#166534}.review{border-color:#E8CF9A;background:#FDF7EA;color:#7A4E00}.weak{border-color:#EBB4B4;background:#FDF1F1;color:#8F2626}
+.three{display:grid;grid-template-columns:1fr;gap:16px;counter-reset:st}
+@media(min-width:900px){.three{grid-template-columns:repeat(3,1fr)}}
+.three>div{display:flex;flex-direction:column;gap:10px;background:#FFFFFE;border:1px solid #E5E7EB;border-radius:16px;padding:24px}
+.three .n{width:32px;height:32px;border-radius:50%;background:#111827;color:#F9FAFB;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500}
+.groups{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.groups{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1000px){.groups{grid-template-columns:repeat(5,1fr)}}
+.groups>div{border:1px solid #E5E7EB;border-radius:12px;padding:18px;background:#FFFFFE;display:flex;flex-direction:column;gap:8px}
+.groups b{font-size:28px;font-weight:500;letter-spacing:-1px}
+.groups ul{margin:0;padding-left:16px;font-size:13px;line-height:1.5;color:#4B5563}
+.svid{position:relative;width:100%;max-width:960px;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0B0F19;border:1px solid #1F2937;align-self:center}
+.svid video{width:100%;height:100%;display:block;background:#0B0F19}
+.svid .demoPlay{background:rgba(11,15,25,.78)}
+.svid.playing .demoPlay{display:none}
+.walk{display:grid;grid-template-columns:1fr;gap:16px;width:100%}
+@media(min-width:960px){.walk{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:stretch}}
+.walk .svid{max-width:none}
+.wchat{border:1px solid #E5E7EB;border-radius:16px;background:#FFFFFE;display:flex;flex-direction:column;min-height:0;max-height:440px}
+@media(min-width:960px){.wchat{max-height:none;height:0;min-height:100%}}
+.wtop{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px;border-bottom:1px solid #E5E7EB;font-size:14px;font-weight:500}
+.wtop .muted{font-size:12px;font-weight:400;color:#6B7280}
+.wlist{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.wb{all:unset;box-sizing:border-box;cursor:pointer;max-width:88%;display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:14px;background:#F3F4F6;color:#111827;opacity:.45;transition:opacity .3s,background .3s,transform .3s}
+.wb.me{align-self:flex-end;border-bottom-right-radius:4px}
+.wb.bot,.wb.ai{align-self:flex-start;border-bottom-left-radius:4px}
+.wb.seen{opacity:1}
+.wb.on{background:#111827;color:#F9FAFB;transform:scale(1.02)}
+.wb:focus-visible{outline:2px solid #111827;outline-offset:2px}
+.wb .who{font-size:11px;font-weight:500;letter-spacing:.3px;opacity:.6}
+.wb .txt{font-size:14px;line-height:1.45}
+.wb .sub{font-size:12px;opacity:.65}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:#6B7280}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.opt{text-align:left;border-radius:12px;padding:20px 22px;font-family:Inter,sans-serif;width:100%;background:#FFFFFE;color:#111827;border:1px solid #D1D5DB;cursor:pointer}
+.opt.on{background:#111827;color:#F9FAFB;border-color:#111827}
+.bar{height:4px;background:#E5E7EB;border-radius:4px}.bar i{display:block;height:4px;background:#111827;border-radius:4px;transition:width .5s}
+.dark{background:#0B0F19;color:#F9FAFB;border:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:32px}
+.stats div{display:flex;flex-direction:column;gap:8px;border-top:1px solid #374151;padding-top:20px}
+.stats b{font-size:48px;font-weight:500;letter-spacing:-1.5px}.stats span{color:#9CA3AF;font-size:15px}
+.faq{border-top:1px solid #E5E7EB}
+.faq .q{width:100%;min-height:64px;text-align:left;border:0;background:transparent;padding:20px 4px;font:500 17px Inter,sans-serif;color:#111827;display:flex;justify-content:space-between;gap:12px;cursor:pointer}
+.faq .item{border-bottom:1px solid #E5E7EB}.faq .a{margin:0;padding:0 4px 22px;font-size:15px;line-height:1.65;color:#4B5563;display:none}
+.faq .item.open .a{display:block}
+footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding:24px;font-size:13px;color:#6B7280;max-width:1120px;margin:0 auto}
+@media (prefers-reduced-motion: reduce){.mq,.caret{animation:none}}
+.demoSec{background:#0B0F19;padding:72px 24px 120px;display:flex;flex-direction:column;align-items:center;gap:24px}
+.demoLabel{margin:0;font-size:12px;font-weight:500;letter-spacing:1.5px;color:#9CA3AF}
+.demoSec .demo{margin-top:0;transform:translateY(80px) scale(.88);transition:opacity .9s ease-out,transform .9s cubic-bezier(.2,.8,.2,1)}
+.demoSec .demo.show{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.demoSec .demo{transform:none;transition:none}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="brand"><span>S</span>Scorecard</div>
+  <nav><a href="#how">How it works</a><a href="https://contrario-scorecard-app.pages.dev/team-login/">Contrario team</a><a href="https://contrario-scorecard-app.pages.dev/account/?login=1">Recruiter</a><a href="#faq">FAQ</a><a class="cta" href="https://contrario-scorecard-app.pages.dev">Have an invite?</a></nav>
+</div></header>
+
+<section class="hero">
+  <h1><span id="typed"></span><span class="caret"></span></h1>
+  <p class="line2 sub" id="sub" style="font-size:clamp(15px,2vw,18px);letter-spacing:.5px;color:#9CA3AF;margin-top:-4px">Curated by Contrario to connect top startups with their best recruiters.</p>
+  <p class="line2" id="line2">Recruiters vetted in minutes.</p>
+</section>
+<div class="marquee"><div class="mq" id="mq"></div></div>
+
+<section class="demoSec" id="watch" aria-label="Scorecard demo video">
+  <p class="demoLabel">SEE IT IN ACTION · 1 MIN DEMO</p>
+  <div class="demo" id="demo">
+    <video id="demoVid" preload="metadata" playsinline controls poster="media/demo.jpg?v=2">
+      <source src="media/demo.mp4?v=2" type="video/mp4">
+    </video>
+    <button class="demoPlay" id="demoPlay" aria-label="Play the Scorecard demo video">
+      <span class="play"><svg width="22" height="22" viewBox="0 0 24 24" fill="#F9FAFB" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span>
+      <span style="font-size:18px;font-weight:500">Watch the demo</span>
+      <span id="demoMsg" style="font-size:13px;color:#9CA3AF">1 minute · how Scorecard works, start to finish</span>
+    </button>
+  </div>
+</section>
+
+<section class="about" id="about"><div class="in">
+  <span class="badge">INVITE ONLY</span>
+  <h2>Your 5-minute AI interview to join Contrario’s recruiter network.</h2>
+  <p class="lead" style="max-width:560px">If Contrario selected you, enter your code, create your account, and record a short video for each question. A real person on Contrario’s team reviews every interview.</p>
+  <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:center"><a class="btn" href="https://contrario-scorecard-app.pages.dev">Have an invite?</a><a href="https://contrario-scorecard-app.pages.dev/account/?login=1" style="text-decoration:none;font-weight:500">Recruiter log in</a><a href="#how" style="text-decoration:none;font-weight:500">See how it works →</a></div>
+</div></section>
+
+<section id="how" class="white"><div class="wrap pad" style="display:flex;flex-direction:column;gap:40px;align-items:center;text-align:center">
+  <div style="display:flex;flex-direction:column;gap:12px;align-items:center"><p class="eyebrow">HOW IT WORKS</p><h2>How Scorecard works</h2><p class="lead" style="max-width:560px">Two sides, one scorecard, one human decision. Recruiters interview on their phone, the AI scores every answer, and Contrario’s internal team decides who to contact.</p></div>
+  <div class="cards2">
+    <a href="#recruiter"><span class="eyebrow">[01]</span><span style="font-size:22px;font-weight:500">The recruiter</span><span class="lead" style="font-size:15px">Enter an invite code, create an account, and answer 5 questions on video.</span></a>
+    <a href="#team"><span class="eyebrow">[02]</span><span style="font-size:22px;font-weight:500">Contrario’s internal team</span><span class="lead" style="font-size:15px">Enter the team code, create a team account, then review AI-scored interviews and every recruiter account.</span></a>
+    <a href="#scored"><span class="eyebrow">[03]</span><span style="font-size:22px;font-weight:500">How you get scored</span><span class="lead" style="font-size:15px">AI checks each answer against Contrario’s rubric and shows the evidence. A person makes the final call.</span></a>
+  </div>
+</div></section>
+
+<section id="recruiter"><div class="wrap pad" style="display:flex;flex-direction:column;gap:40px">
+  <div style="display:flex;flex-direction:column;gap:12px;max-width:640px"><p class="eyebrow">[01] THE RECRUITER</p><h2>Interview at your own pace, prior to meeting the team</h2><p class="lead">Selected recruiters enter their invite code, create an account, and record a short video for each question. It takes about 5 minutes.</p></div>
+  <div class="walk" data-src="media/demo-recruiter.mp4" data-poster="media/demo-recruiter.jpg" data-cues="R" data-label="Watch the recruiter walkthrough"></div>
+</div></section>
+
+<section id="team" class="white"><div class="wrap pad" style="display:flex;flex-direction:column;gap:40px">
+  <div style="display:flex;flex-direction:column;gap:12px;max-width:680px"><p class="eyebrow">[02] CONTRARIO’S INTERNAL TEAM</p><h2>How Contrario’s team evaluates</h2><p class="lead">Team members enter their team code and create their own team account. Every interview arrives with an AI assessment and the evidence behind it, and every recruiter account shows when they signed up and logged in. The team watches, compares, and makes the call.</p></div>
+  <div class="walk" data-src="media/demo-team.mp4" data-poster="media/demo-team.jpg" data-cues="T" data-label="Watch how the team evaluates"></div>
+  <div style="border-top:1px solid #E5E7EB;padding-top:40px;display:flex;flex-direction:column;gap:24px">
+    <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end">
+      <div style="display:flex;flex-direction:column;gap:8px"><h3 style="margin:0;font-size:24px;font-weight:500">What Contrario’s team sees</h3><p class="lead" style="font-size:15px">Every applicant, scored by our personalized AI rubric. Filter by specialty to try it.</p></div>
+      <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    </div>
+    <div class="queue" id="queue"></div>
+  </div>
+</div></section>
+
+<section id="scored"><div class="wrap pad" style="display:flex;flex-direction:column;gap:48px">
+  <div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow">[03] SCORING</p><h2>How you get scored</h2></div>
+  <div class="three">
+    <div><span class="n">1</span><span style="font-size:20px;font-weight:500">Your answers are transcribed</span><span class="lead" style="font-size:15px">Each video answer is turned into text, so every point can be traced back to what you said.</span></div>
+    <div><span class="n">2</span><span style="font-size:20px;font-weight:500">AI checks Contrario’s rubric</span><span class="lead" style="font-size:15px">Your answers are checked across 5 areas. Every rating links back to the answer it came from.</span></div>
+    <div><span class="n">3</span><span style="font-size:20px;font-weight:500">A person makes the final call</span><span class="lead" style="font-size:15px">The AI suggests a match level. Contrario’s team watches your videos and decides.</span></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <h3 style="margin:0;font-size:20px;font-weight:500">What the AI checks</h3>
+    <div class="groups">
+      <div><span style="font-size:14px;font-weight:500">Specialty fit</span><p style="margin:0;font-size:14px;line-height:1.5;color:#4B5563">A clear focus that matches the roles Contrario’s startups hire for.</p></div>
+      <div><span style="font-size:14px;font-weight:500">Recruiting experience</span><p style="margin:0;font-size:14px;line-height:1.5;color:#4B5563">Time spent recruiting, especially with startups.</p></div>
+      <div><span style="font-size:14px;font-weight:500">Placement track record</span><p style="margin:0;font-size:14px;line-height:1.5;color:#4B5563">A proven history of real, recent placements.</p></div>
+      <div><span style="font-size:14px;font-weight:500">Communication</span><p style="margin:0;font-size:14px;line-height:1.5;color:#4B5563">Clear, specific answers.</p></div>
+      <div><span style="font-size:14px;font-weight:500">Contrario fit</span><p style="margin:0;font-size:14px;line-height:1.5;color:#4B5563">Alignment with early-stage startups and Contrario’s network.</p></div>
+    </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:32px">
+    <div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <h3 style="margin:0;font-size:20px;font-weight:500">The scorecard</h3>
+      <p class="lead" style="font-size:15px">Choose an answer to “Tell me about a recent placement” and see how it scores. Specific answers score higher.</p>
+      <button class="opt" data-mode="vague"><span style="display:block;font-size:11px;font-weight:500;letter-spacing:1.5px;margin-bottom:8px;opacity:.7">VAGUE ANSWER</span><span style="font-size:16px;line-height:1.55">“I’ve placed lots of engineers at startups.”</span></button>
+      <button class="opt on" data-mode="specific"><span style="display:block;font-size:11px;font-weight:500;letter-spacing:1.5px;margin-bottom:8px;opacity:.7">SPECIFIC ANSWER</span><span style="font-size:16px;line-height:1.55">“An Account Executive at Ramp, a Series B, in March 2026. I’ve placed about 30 roles.”</span></button>
+    </div>
+    <div style="flex:1 1 380px;min-width:0;background:#FFFFFE;border:1px solid #E5E7EB;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span style="font-size:20px;font-weight:500">How it reads</span><span id="tPill" class="pill strong">Strong match</span></div>
+      <div id="crit" style="display:flex;flex-direction:column;gap:14px"></div>
+      <p id="tNote" style="margin:0;font-size:14px;line-height:1.6;color:#374151;border-top:1px solid #E5E7EB;padding-top:14px"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="dark"><div class="wrap" style="padding:96px 24px;display:flex;flex-direction:column;gap:40px">
+  <div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow" style="color:#9CA3AF">WHY IT MATTERS</p><h2>Vetting, without the overhead</h2></div>
+  <div class="stats"><div><b>10K+</b><span>recruiters screened by hand</span></div><div><b>~30 min</b><span>per live screening call</span></div><div><b>5</b><span>areas the AI checks</span></div><div><b>5 min</b><span>for a recruiter to interview</span></div></div>
+</div></section>
+
+<section class="white"><div class="wrap pad" style="display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center">
+  <h2>Your next placement starts here</h2>
+  <p class="lead">Five minutes. Five questions. Reviewed by a real person.</p>
+  <a class="btn" href="https://contrario-scorecard-app.pages.dev" style="margin-top:8px">Have an invite?</a>
+</div></section>
+
+<section id="faq"><div style="max-width:760px;margin:0 auto;padding:96px 24px;display:flex;flex-direction:column;gap:32px">
+  <div style="display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center"><p class="eyebrow">GOOD TO KNOW</p><h2 style="font-size:40px">Frequently asked questions</h2></div>
+  <div class="faq" id="faqList"></div>
+</div></section>
+
+<footer style="border-top:1px solid #E5E7EB"><div class="in"><span>USC TAC 459 capstone prototype for Contrario. Sample applicants are fictional. Not affiliated with or endorsed by Contrario.</span><span>Scoring by the Grok API</span></div></footer>
+
+<script>
+// Typed hero
+const L1='Meet Scorecard.'; let n=0; const typedEl=document.getElementById('typed');
+const t=setInterval(()=>{ n++; typedEl.textContent=L1.slice(0,n); if(n>=L1.length){ clearInterval(t); document.getElementById('sub').classList.add('show'); setTimeout(()=>document.getElementById('line2').classList.add('show'),500); } },95);
+// Demo video
+(function(){
+  const box=document.getElementById('demo'), v=document.getElementById('demoVid'), btn=document.getElementById('demoPlay'), msg=document.getElementById('demoMsg');
+  btn.onclick=()=>{ v.play().then(()=>box.classList.add('playing')).catch(()=>{ msg.textContent='The video couldn’t load. Try refreshing the page.'; }); };
+  v.addEventListener('ended',()=>box.classList.remove('playing'));
+  const src=v.querySelector('source'); src.addEventListener('error',()=>{ btn.dataset.missing='1'; });
+  btn.addEventListener('click',()=>{ if(btn.dataset.missing) msg.textContent='The video couldn’t load. Try refreshing the page.'; });
+})();
+// Section videos
+document.querySelectorAll('.svid').forEach(box=>{ const v=box.querySelector('video'), b=box.querySelector('.demoPlay');
+  b.onclick=()=>{ v.play().then(()=>box.classList.add('playing')).catch(()=>{}); };
+  v.addEventListener('ended',()=>box.classList.remove('playing')); });
+// Marquee
+const mqItems=['TECH RECRUITERS','GO-TO-MARKET RECRUITERS','OPERATIONS RECRUITERS','FOUNDING AEs','ML ENGINEERS','iOS ENGINEERS','CHIEFS OF STAFF','YC STARTUPS'];
+document.getElementById('mq').innerHTML=mqItems.concat(mqItems).map(x=>`<span>${x}</span>`).join('');
+// Steppers
+const R=[
+ {screen:'Your interview',tag:'RECRUITER',callout:'Enter your invite code, create your account, then record a short video for each question.',intro:'A simple bot asks 5 questions, one at a time: specialty, LinkedIn, experience, a recent placement, and why Contrario.',lines:[['lB','What’s your recruiting specialty?'],['lK','● Recording · 0:18'],['lB','How many years have you been recruiting?'],['lK','● Recording · 0:12']]},
+ {screen:'Your interview',tag:'RECRUITER',callout:'Vague answers get one follow-up question.',intro:'If an answer is missing a company or a date, the AI asks for it before moving on.',lines:[['lB','Tell me about a recent placement.'],['lK','▶ Video answer · 0:42'],['lF','Follow-up: which company, and when?'],['lK','▶ Video answer · 0:15']]},
+ {screen:'All done',tag:'RECRUITER',callout:'Submit once. Scores stay private.',intro:'Recruiters see a confirmation, and their account shows the interview as complete, so it can’t be retaken. The score and recordings go straight to Contrario’s team.',lines:[['lG','✓ Interview submitted'],['lK','5 video answers · 5 min'],['lB','Your email: you@example.com'],['lF','Sent to Contrario’s team →']]}];
+const T=[
+ {screen:'#recruiter-vetting',tag:'SLACK',callout:'Each new interview arrives in Slack, already scored.',intro:'The AI scores every submission against Contrario’s rubric within seconds.',lines:[['lK','Scorecard Bot · just now'],['lB','New applicant: Jordan Lee · GTM · Remote'],['lB','AI score 100/100 · Strong match'],['lM','Review in dashboard →']]},
+ {screen:'Jordan Lee · 100',tag:'INTERNAL',callout:'Watch every answer and check the evidence.',intro:'Reviewers play the videos, read the transcript, and see the quote behind every point.',lines:[['lK','▶ Q4 · Recent placement · 0:42'],['lB','Verified placements 28/30'],['lF','Evidence: “Series B fintech, March 2026.”'],['lB','Flags: none']]},
+ {screen:'Your decision',tag:'INTERNAL',callout:'The AI suggests. Your team decides.',intro:'A reviewer chooses Contact, Hold, or Pass. Every decision is logged.',lines:[['lG','AI suggests: Strong match'],['lM','Contact'],['lB','Hold'],['lB','Pass'],['lK','Logged: Contacted by Sadaf · agreed with AI']]}];
+function stepper(id,steps){
+  let i=0; const el=document.getElementById(id);
+  function render(){
+    const s=steps[i];
+    el.innerHTML=`<div class="phone"><div class="screen fade"><div class="top"><span>${s.screen}</span><span class="tg">${s.tag}</span></div>${s.lines.map(l=>`<p class="l ${l[0]}">${l[1]}</p>`).join('')}</div></div>
+    <div class="copy"><span class="eyebrow">STEP ${i+1} OF ${steps.length}</span><p class="big">${s.callout}</p><p class="lead" style="font-size:16px">${s.intro}</p>
+    <div class="ctrls"><button class="arrow" aria-label="Previous step">←</button>${steps.map((_,j)=>`<span class="dot ${j===i?'on':''}"></span>`).join('')}<button class="arrow dark" aria-label="Next step">→</button></div></div>`;
+    const [p,nx]=el.querySelectorAll('.arrow');
+    p.onclick=()=>{ i=(i+steps.length-1)%steps.length; render(); };
+    nx.onclick=()=>{ i=(i+1)%steps.length; render(); };
+  }
+  render();
+}
+const CUES={
+ R:[[0.0,'bot','Scorecard','Enter the invite code Contrario sent you.','Invite only · one interview per account'],
+    [2.8,'bot','Scorecard','Invite accepted. You’ll answer 5 short questions on video.','About 5 minutes'],
+    [4.4,'ai','Contrario AI interviewer','Hi! What’s your name, and what kind of roles do you recruit for?','Question 1 of 5'],
+    [6.3,'me','Recruiter','Hi, I’m Jordan Lee, and I’m a GTM recruiter…','Recorded on video, with live captions'],
+    [10.0,'bot','Scorecard','4 more short questions, one at a time.',''],
+    [12.0,'bot','Scorecard','Submitted. Your score goes straight to Contrario’s team.','Recruiters never see their score'],
+    [13.0,'me','Recruiter','jordan@example.com','Leave your email to hear back'],
+    [16.2,'bot','Scorecard','Watch your full interview back.','All answers in one video']],
+ T:[[0.0,'bot','Scorecard Bot · Slack','New applicant: Jordan Lee · GTM · Strong match','#recruiter-vetting'],
+    [2.2,'me','Contrario team','Show me GTM recruiters.','Filter by specialty or match level'],
+    [4.6,'bot','Scorecard','Here’s Jordan’s full interview. Jump to any answer.','Video + transcript'],
+    [7.1,'bot','Scorecard','Why Jordan is a best fit, with an overall rating.','Founding AE at Ramp · Series B · Mar 2026'],
+    [10.4,'bot','Scorecard','Every rubric check, with the evidence behind it.','Visible to Contrario’s team only'],
+    [14.4,'me','Contrario team','Contact.','A person always makes the final call'],
+    [16.0,'bot','Scorecard','Acceptance email drafted, ready to send.','Rejections are one click too']]};
+document.querySelectorAll('.walk').forEach(w=>{
+  const cues=CUES[w.dataset.cues];
+  w.innerHTML=`<div class="svid"><video preload="auto" playsinline controls poster="${w.dataset.poster}"><source src="${w.dataset.src}" type="video/mp4"></video><button class="demoPlay" aria-label="${w.dataset.label}"><span class="play"><svg width="22" height="22" viewBox="0 0 24 24" fill="#F9FAFB" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span><span style="font-size:15px;font-weight:500">${w.dataset.label}</span></button></div>
+  <div class="wchat"><div class="wtop"><span>What’s happening</span><span class="muted">Tap a message to jump</span></div><div class="wlist">${cues.map((c,i)=>`<button class="wb ${c[1]}" data-i="${i}"><span class="who">${c[2]} · ${Math.floor(c[0]/60)}:${String(Math.floor(c[0]%60)).padStart(2,'0')}</span><span class="txt">${c[3]}</span>${c[4]?`<span class="sub">${c[4]}</span>`:''}</button>`).join('')}</div></div>`;
+  const box=w.querySelector('.svid'), v=w.querySelector('video'), bs=[...w.querySelectorAll('.wb')], list=w.querySelector('.wlist');
+  const play=()=>v.play().then(()=>box.classList.add('playing')).catch(()=>{});
+  w.querySelector('.demoPlay').onclick=play;
+  // Load the short clip fully so it can be seeked on any host
+  const blobReady=fetch(w.dataset.src).then(r=>r.blob()).then(b=>{ const t=v.currentTime, was=!v.paused; v.src=URL.createObjectURL(b); v.addEventListener('loadedmetadata',()=>{ v.currentTime=t; if(was) v.play(); },{once:true}); }).catch(()=>{});
+  const seek0=t=>{ const go=()=>{ v.currentTime=t; play(); }; if(v.readyState>=1) go(); else { v.addEventListener('loadedmetadata',go,{once:true}); v.preload='auto'; v.load(); } };
+  const seek=t=>blobReady.then(()=>seek0(t));
+  bs.forEach(b=>b.onclick=()=>seek(cues[+b.dataset.i][0]+0.05));
+  let last=-1;
+  v.addEventListener('timeupdate',()=>{ let k=0; cues.forEach((c,i)=>{ if(v.currentTime>=c[0]) k=i; });
+    bs.forEach((b,i)=>{ b.classList.toggle('on',i===k); b.classList.toggle('seen',i<=k); });
+    if(k!==last){ last=k; const b=bs[k]; list.scrollTo({top:b.offsetTop-list.offsetTop-list.clientHeight/2+b.clientHeight/2,behavior:'smooth'}); } });
+  v.addEventListener('ended',()=>box.classList.remove('playing'));
+});
+
+// Queue
+const people=[['Priya Nair','Tech','San Francisco',97,'strong'],['Jordan Lee','GTM','Remote',100,'strong'],['Marcus Webb','GTM','New York',84,'strong'],['Aisha Okafor','Operations','Los Angeles',76,'strong'],['Elena Ruiz','Operations','San Francisco',67,'review'],['Daniel Cho','GTM','Remote',61,'review']];
+const LABEL={strong:'Strong match',review:'Needs review',weak:'Weak match'};
+let spec='All';
+function renderQueue(){
+  document.getElementById('chips').innerHTML=['All','Tech','GTM','Operations'].map(c=>`<button class="seg ${c===spec?'on':''}" data-c="${c}">${c}</button>`).join('');
+  document.querySelectorAll('#chips .seg').forEach(b=>b.onclick=()=>{ spec=b.dataset.c; renderQueue(); });
+  document.getElementById('queue').innerHTML=people.filter(p=>spec==='All'||p[1]===spec).map(p=>`<div class="row fade"><span style="flex:1 1 160px;font-size:15px;font-weight:500">${p[0]}</span><span style="flex:1 1 200px;font-size:14px;color:#6B7280">${p[1]} · ${p[2]} · 5 videos</span><span class="pill ${p[4]}">${LABEL[p[4]]}</span></div>`).join('');
+}
+renderQueue();
+// Scorecard
+const TRY={vague:{pts:[15,20,0,5,10],ai:'weak',note:'<b style="font-weight:500">Flags:</b> No company, no date, and no number of roles placed. That leaves placement track record empty. The AI would ask: “Which company was that, and when?”'},
+ specific:{pts:[15,20,35,10,15],ai:'strong',note:'<b style="font-weight:500">Evidence:</b> “An Account Executive at Ramp, a Series B, in March 2026.” Role, company, stage, and date are all named, so placement track record is complete.'}};
+const names=['Specialty fit','Recruiting experience','Placement track record','Communication','Contrario fit'], max=[15,25,35,10,15];
+function renderScore(mode){
+  const d=TRY[mode];
+  const pill=document.getElementById('tPill'); pill.className='pill '+d.ai; pill.textContent=LABEL[d.ai];
+  document.getElementById('crit').innerHTML=names.map((nm,i)=>`<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:14px;color:#374151"><span>${nm}</span><span style="color:#6B7280">${d.pts[i]/max[i]>=.75?'Strong':d.pts[i]/max[i]>=.5?'Partial':'Missing'}</span></div><div class="bar"><i style="width:${Math.round(d.pts[i]/max[i]*100)}%"></i></div></div>`).join('');
+  document.getElementById('tNote').innerHTML=d.note;
+  document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.dataset.mode===mode));
+}
+document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>renderScore(o.dataset.mode));
+renderScore('specific');
+// FAQ
+const faqs=[['How does the interview work?','Enter the code Contrario sent you, create your account with your name, email and a password, allow your camera and microphone, and record a short video answer to each of 5 questions: your specialty, LinkedIn, years recruiting and roles placed, a recent placement, and why Contrario. It takes about 5 minutes.'],
+['What happens after I submit?','An AI model checks your answers against Contrario’s rubric: specialty fit, recruiting experience, placement track record, communication, and Contrario fit. Contrario’s team receives a Slack alert, watches your video, and decides whether to reach out.'],
+['How do I get an invite code?','Scorecard is invite-only. When Contrario’s team selects you, they send a one-time code by email. Enter it on this site, then create your account to begin.'],
+['Why do I need an account?','Your account keeps it to one interview per recruiter, so it can’t be duplicated or retaken. You can log back in anytime to check that your interview was received, and Contrario’s team can see when you signed up and logged in.'],
+['Will I see my score?','No. After you submit, your results go straight to Contrario’s team, linked to your account’s email. They review your interview and reach out if it’s a fit.'],
+['Does the AI decide who is accepted?','No. The AI suggests a match level and shows its evidence. A person on Contrario’s team chooses Contact, Hold, or Pass.'],
+['Do I need to be on camera?','Yes. Every answer is a short video so Contrario’s team can see how you communicate. Each answer can be up to 2 minutes, and you can re-record before submitting.'],
+['What does the AI evaluate?','Only your answers: your specialty, years recruiting, startup experience, how many roles you have placed, a recent placement, and how clearly you communicate. Never age, gender, or any other protected characteristic.'],
+['Is this an official Contrario product?','Scorecard is a USC TAC 459 capstone prototype built for Contrario, using fictional sample applicants.']];
+document.getElementById('faqList').innerHTML=faqs.map((f,i)=>`<div class="item ${i===0?'open':''}"><button class="q" aria-expanded="${i===0}">${f[0]}<span style="color:#6B7280;font-weight:400">${i===0?'−':'+'}</span></button><p class="a">${f[1]}</p></div>`).join('');
+document.querySelectorAll('#faqList .item').forEach(it=>it.querySelector('.q').onclick=()=>{ const open=!it.classList.contains('open'); it.classList.toggle('open',open); it.querySelector('.q span').textContent=open?'−':'+'; it.querySelector('.q').setAttribute('aria-expanded',open); });
+</script>
+<script>(()=>{const d=document.getElementById('demo');if(!d)return;if(!('IntersectionObserver' in window)){d.classList.add('show');return;}const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){d.classList.add('show');io.disconnect();}})},{threshold:0.2});io.observe(d);})();</script>
+</body>
+</html>

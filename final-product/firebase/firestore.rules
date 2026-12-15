@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    // Contrario team: signed in with a team account created after entering code 2244
+    function isTeam() { return signedIn() && exists(/databases/$(database)/documents/team/$(request.auth.uid)); }
+    // Recruiters: signed in with their own email and password
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid && request.auth.token.firebase.sign_in_provider == 'password'; }
+
+    // Team accounts: created only with the team code
+    match /team/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.code == '2244';
+      allow read, update: if signedIn() && request.auth.uid == uid;
+      allow read: if isTeam();
+    }
+    // Recruiter profiles: one per account
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isTeam();
+      allow create: if isOwner(uid);
+      allow update: if isOwner(uid) || isTeam();
+      allow delete: if isTeam();
+    }
+    // Interviews: one per account, written once by the recruiter, reviewed by the team
+    match /interviews/{uid} {
+      allow read: if isOwner(uid) || isTeam();
+      allow create: if isOwner(uid);
+      allow update, delete: if isTeam();
+    }
+    // Recruiter sign-up and login history, visible to the team only
+    match /logins/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read, delete: if isTeam();
+    }
+  }
+}

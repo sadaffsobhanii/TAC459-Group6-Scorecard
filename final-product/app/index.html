@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0B0F19">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scorecard">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/icon-180.png">
+
+<title>Have an invite? · Scorecard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#FAFAFA;color:#111827;min-height:100vh;display:flex;flex-direction:column}
+header{background:#0B0F19;border-bottom:1px solid #1F2937}
+header .in{max-width:430px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:500;font-size:17px;color:#F9FAFB;text-decoration:none}
+.brand span{width:26px;height:26px;border-radius:6px;border:1.5px solid #F9FAFB;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+header a.back{color:#D1D5DB;font-size:14px;text-decoration:none}
+main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:32px 16px}
+.card{width:100%;max-width:420px;background:#FFFFFE;border:1px solid #E5E7EB;border-radius:16px;padding:36px 28px;display:flex;flex-direction:column;gap:20px}
+.tag{align-self:flex-start;border:1px solid #D1D5DB;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:500;letter-spacing:1.5px;color:#374151}
+h1{margin:0;font-size:32px;font-weight:500;letter-spacing:-1px}
+p{margin:0;font-size:15px;line-height:1.6;color:#4B5563}
+label{font-size:13px;font-weight:500;display:flex;flex-direction:column;gap:8px}
+input{min-height:56px;border-radius:10px;border:1px solid #D1D5DB;padding:0 16px;font:500 24px Inter,sans-serif;letter-spacing:8px;text-align:center;background:#FFFFFE;color:#111827}
+input:focus{outline:2px solid #111827;outline-offset:1px}
+input.bad{border-color:#B42318}
+.msg{font-size:13px;color:#6B7280;min-height:18px}
+.msg.bad{color:#B42318}.msg.ok{color:#166534}
+button{min-height:52px;border-radius:8px;border:0;background:#111827;color:#F9FAFB;font:500 16px Inter,sans-serif;cursor:pointer}
+.note{text-align:center;font-size:13px;color:#6B7280}
+
+/* ---- App shell: full screen on a phone, phone-shaped on a laptop ---- */
+html{background:#0B0F19}
+body.app{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;background:#FAFAFA;position:relative}
+@media (min-width:600px){ body.app{margin:24px auto;min-height:calc(100vh - 48px);border-radius:36px;overflow:hidden;box-shadow:0 0 0 10px #1F2937,0 30px 80px rgba(0,0,0,.5)} }
+</style>
+</head>
+<body class="app">
+<header><div class="in"><a class="brand" href="https://contrario-scorecard.pages.dev"><span>S</span>Scorecard</a><a class="back" href="https://contrario-scorecard.pages.dev">Home</a></div></header>
+<main>
+  <form class="card" id="f">
+    <span class="tag">INVITE ONLY</span>
+    <h1>Have an invite?</h1>
+    <p>Enter the code Contrario sent you to start your video interview.</p>
+    <label for="code">Invite code
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••" autofocus>
+    </label>
+    <div class="msg" id="msg" aria-live="polite">Demo code: 1234</div>
+    <button type="submit">Continue</button>
+    <div class="note">No code? Contrario invites recruiters directly.<br>Already have an account? <a href="/account/?login=1" style="color:#111827">Log in</a></div>
+    <button type="button" id="resetDemo" style="min-height:36px;background:none;border:0;color:#9CA3AF;font:13px Inter,sans-serif;text-decoration:underline;cursor:pointer">Reset demo invite</button>
+    <div class="note">Contrario team? <a href="/team-login/">Sign in with your team code</a></div>
+  </form>
+</main>
+<script>
+const f=document.getElementById('f'), inp=document.getElementById('code'), msg=document.getElementById('msg');
+inp.addEventListener('input',()=>{ inp.classList.remove('bad'); msg.className='msg'; msg.textContent='Demo code: 1234'; });
+f.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(inp.value.trim()==='1234'){
+    msg.className='msg ok'; msg.textContent='✓ Invite accepted. Next, create your account…';
+    try{ sessionStorage.setItem('scorecardInvite','ok'); }catch(err){}
+    setTimeout(()=>{ location.href='/account/'; }, 700);
+  } else {
+    inp.classList.add('bad'); msg.className='msg bad'; msg.textContent='That code isn’t valid. Check your email from Contrario.';
+  }
+});
+document.getElementById('resetDemo').onclick=()=>{ try{ localStorage.removeItem('scorecardUsed'); sessionStorage.removeItem('scorecardInvite'); }catch(e){} inp.value=''; inp.classList.remove('bad'); msg.className='msg ok'; msg.textContent='Demo reset. Enter 1234 to start a new interview.'; };
+</script>
+</body>
+</html>

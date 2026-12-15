@@ -1,0 +1,4 @@
+# Firebase web config: copy fb-config.example.js to fb-config.js and fill in your own project
+final-product/app/fb-config.js
+.DS_Store
+.env

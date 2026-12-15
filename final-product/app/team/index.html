@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem('scorecardTeam')!=='1'){location.replace('/team-login/');}}catch(e){location.replace('/team-login/');}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrario team · Scorecard reviews</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#FAFAFA;color:#111827}
+a{color:#111827}
+header{background:#0B0F19;border-bottom:1px solid #1F2937}
+header .in{max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:500;font-size:17px;color:#F9FAFB;text-decoration:none}
+.brand span{width:26px;height:26px;border-radius:6px;border:1.5px solid #F9FAFB;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.internal{font-size:11px;font-weight:500;letter-spacing:1.5px;border:1px solid #4B5563;color:#D1D5DB;border-radius:6px;padding:5px 10px}
+main{max-width:1200px;margin:0 auto;padding:32px 24px 64px;display:flex;flex-direction:column;gap:24px}
+h1{margin:0;font-size:32px;font-weight:500;letter-spacing:-1px}
+.muted{color:#6B7280}
+.slack{display:flex;gap:12px;align-items:flex-start;background:#FFFFFE;border:1px solid #E5E7EB;border-radius:12px;padding:14px 16px}
+.slack .av{width:36px;height:36px;border-radius:8px;background:#111827;color:#F9FAFB;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:#FFFFFE;border:1px solid #E5E7EB;border-radius:12px;padding:16px 18px}.kpi b{display:block;font-size:28px;font-weight:500}
+.kpi span{font-size:13px;color:#6B7280}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{min-height:38px;padding:0 14px;border-radius:8px;font:500 14px Inter,sans-serif;background:#FFFFFE;color:#374151;border:1px solid #D1D5DB;cursor:pointer}
+.seg.on{background:#111827;color:#F9FAFB;border-color:#111827}
+.layout{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.list{flex:1 1 340px;min-width:0;background:#FFFFFE;border:1px solid #E5E7EB;border-radius:12px;overflow:hidden}
+.item{width:100%;text-align:left;border:0;border-bottom:1px solid #E5E7EB;background:transparent;padding:14px 16px;display:flex;gap:12px;align-items:center;cursor:pointer;font-family:inherit;color:inherit}
+.item:last-child{border-bottom:0}.item.sel{background:#F3F4F6}
+.item .nm{font-weight:500;font-size:15px}.item .meta{font-size:13px;color:#6B7280}
+.score{margin-left:auto;font-size:20px;font-weight:500}
+.pill{font-weight:500;font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid;white-space:nowrap}
+.strong{border-color:#A7D3B5;background:#F0F9F3;color:#166534}.review{border-color:#E8CF9A;background:#FDF7EA;color:#7A4E00}.weak{border-color:#EBB4B4;background:#FDF1F1;color:#8F2626}
+.new{font-size:11px;font-weight:600;color:#1D4ED8;border:1px solid #BFDBFE;background:#EFF6FF;border-radius:6px;padding:2px 7px;margin-left:6px}
+.detail{flex:2 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.card{background:#FFFFFE;border:1px solid #E5E7EB;border-radius:12px;padding:20px}
+video{width:100%;aspect-ratio:16/9;background:#0B0F19;border-radius:10px;display:block;object-fit:cover}
+.clips{display:flex;flex-direction:column;margin-top:12px;border-top:1px solid #E5E7EB}
+.clip{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #F3F4F6;text-align:left;background:none;border-left:0;border-right:0;border-top:0;font-family:inherit;color:inherit;cursor:pointer;width:100%}
+.clip .pb{width:36px;height:36px;border-radius:8px;border:1px solid #D1D5DB;display:flex;align-items:center;justify-content:center;flex:none;background:#FFFFFE}
+.clip.on .pb{background:#111827;border-color:#111827}
+.clip .q{font-size:12px;font-weight:500;color:#6B7280}.clip .a{font-size:15px;line-height:1.5}
+.bar{margin-bottom:12px;font-size:14px}.bar .t{display:flex;justify-content:space-between}
+.track{height:4px;background:#E5E7EB;border-radius:4px;margin-top:6px}.fill{height:4px;background:#111827;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:#6B7280;font-weight:400;padding:7px 8px 7px 0;width:130px;vertical-align:top;border-bottom:1px solid #F3F4F6}td{padding:7px 0;border-bottom:1px solid #F3F4F6}
+.dec{display:flex;gap:8px;flex-wrap:wrap}
+.dec button{flex:1 1 90px;min-height:46px;border-radius:8px;font:500 15px Inter,sans-serif;cursor:pointer;border:1px solid #D1D5DB;background:#FFFFFE;color:#111827}
+.dec button.primary{background:#111827;color:#F9FAFB;border-color:#111827}
+textarea{width:100%;border:1px solid #D1D5DB;border-radius:8px;padding:10px;font:14px Inter,sans-serif;resize:vertical;min-height:60px}
+.empty{padding:40px 20px;text-align:center;color:#6B7280}
+.hidden{display:none!important}
+table.acct{width:100%;border-collapse:collapse;font-size:14px}
+table.acct th{text-align:left;font-weight:500;color:#6B7280;font-size:12px;letter-spacing:.5px;text-transform:uppercase;padding:0 12px 10px 0;border-bottom:1px solid #E5E7EB}
+table.acct td{padding:12px 12px 12px 0;border-bottom:1px solid #F3F4F6;vertical-align:top}
+.link{background:none;border:0;color:#6B7280;font:13px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <a class="brand" href="https://contrario-scorecard.pages.dev"><span>S</span>Scorecard · Contrario team</a>
+  <span class="internal">INTERNAL · CONTRARIO TEAM ONLY</span>
+  <span id="whoTeam" style="color:#D1D5DB;font-size:13px;margin-left:auto"></span><a href="/team-login/?signout=1" style="color:#9CA3AF;font-size:13px;text-decoration:underline">Sign out</a>
+</div></header>
+<main>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end">
+    <div style="display:flex;flex-direction:column;gap:6px"><h1>Recruiter interviews</h1><span class="muted" style="font-size:15px">Sorted by AI score. The AI suggests; your team decides.</span></div>
+    <button class="link" id="clearBtn">Reset demo (deletes interviews so test accounts can retake)</button>
+  </div>
+  <div class="filters" id="viewTabs"><button class="seg on" data-v="interviews">Interviews</button><button class="seg" data-v="accounts">Recruiter accounts</button></div>
+  <div id="interviewsView" style="display:flex;flex-direction:column;gap:24px">
+  <div id="slack"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="filters" id="filters"></div>
+  <div class="layout">
+    <div class="list" id="list"></div>
+    <div class="detail" id="detail"></div>
+  </div>
+  </div>
+  <div id="accountsView" class="hidden" style="display:flex;flex-direction:column;gap:24px"></div>
+  <p class="muted" style="font-size:13px;margin:0">Recruiter accounts, sign-ins and interviews are saved in Firebase, so this view works from any device. In this prototype, video recordings stay on the device that recorded them; in production they would upload to secure storage. Sample applicants are fictional.</p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/fb-config.js"></script>
+<script src="/fb.js"></script>
+<script src="/rubric.js"></script>
+<script>
+const DB={open(){return new Promise((res,rej)=>{const r=indexedDB.open('scorecard',1);r.onupgradeneeded=()=>r.result.createObjectStore('subs',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});},
+  async all(){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('subs').objectStore('subs').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});},
+  async put(o){const db=await this.open();return new Promise((res,rej)=>{const tx=db.transaction('subs','readwrite');tx.objectStore('subs').put(o);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});},
+  async clear(){const db=await this.open();return new Promise(res=>{const tx=db.transaction('subs','readwrite');tx.objectStore('subs').clear();tx.oncomplete=()=>res();});}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LABEL={Approved:'Strong match',Review:'Needs review',Reject:'Weak match'}, CLS={Approved:'strong',Review:'review',Reject:'weak'};
+const T=(pairs)=>pairs.map(([who,text])=>({who,text}));
+const SAMPLES=[
+ {id:'x1',sample:true,name:'Priya Nair',email:'priya@example.com',li:'linkedin.com/in/priya-nair-demo',nameAns:"I'm Priya Nair, a technical recruiter placing ML and infrastructure engineers at startups.",yearsText:'7 years, the last 3 independent, and I have placed over 60 roles.',p1:'I placed a Staff ML Engineer at Northbeam AI, a Series B startup, in February 2026.',why:'Contrario has the best early-stage AI roles, and I love working directly with founders.',status:'Awaiting review',createdAt:Date.now()-7200*1000,transcript:T([['bot','What’s your name, and what kind of roles do you recruit for?'],['me',"I'm Priya Nair, a technical recruiter placing ML and infrastructure engineers at startups."],['bot','What’s your LinkedIn profile URL?'],['me','linkedin.com/in/priya-nair-demo'],['bot','How many years have you been recruiting, and about how many roles have you placed?'],['me','7 years, the last 3 independent, and I have placed over 60 roles.'],['bot','Tell me about a recent placement: what role, what company, and when?'],['me','I placed a Staff ML Engineer at Northbeam AI, a Series B startup, in February 2026.'],['bot','Why do you want to recruit with Contrario?'],['me','Contrario has the best early-stage AI roles, and I love working directly with founders.']])},
+ {id:'x2',sample:true,name:'Marcus Webb',email:'marcus@example.com',li:'linkedin.com/in/marcus-webb-demo',nameAns:"Marcus Webb. I'm a GTM recruiter focused on founding AEs and sales leaders.",yearsText:'5 years at an agency and in-house, about 35 placements.',p1:'A Founding AE at Fieldwork, a Series A startup, in January 2026.',why:'I want more founder-direct roles at YC startups.',status:'Contacted',createdAt:Date.now()-86400*1000,transcript:T([['bot','What’s your name, and what kind of roles do you recruit for?'],['me',"Marcus Webb. I'm a GTM recruiter focused on founding AEs and sales leaders."],['bot','What’s your LinkedIn profile URL?'],['me','linkedin.com/in/marcus-webb-demo'],['bot','How many years have you been recruiting, and about how many roles have you placed?'],['me','5 years at an agency and in-house, about 35 placements.'],['bot','Tell me about a recent placement: what role, what company, and when?'],['me','A Founding AE at Fieldwork, a Series A startup, in January 2026.'],['bot','Why do you want to recruit with Contrario?'],['me','I want more founder-direct roles at YC startups.']])},
+ {id:'x3',sample:true,name:'Elena Ruiz',email:'elena@example.com',li:'linkedin.com/in/elena-ruiz-demo',nameAns:'Elena, operations recruiter.',yearsText:'3 years, maybe 8 hires.',p1:'A BizOps lead at a startup last spring.',why:'Looking for more roles.',status:'Awaiting review',createdAt:Date.now()-90000*1000,transcript:T([['bot','What’s your name, and what kind of roles do you recruit for?'],['me','Elena, operations recruiter.'],['bot','What’s your LinkedIn profile URL?'],['me','linkedin.com/in/elena-ruiz-demo'],['bot','How many years have you been recruiting, and about how many roles have you placed?'],['me','3 years, maybe 8 hires.'],['bot','Tell me about a recent placement: what role, what company, and when?'],['me','A BizOps lead at a startup last spring.'],['bot','Why do you want to recruit with Contrario?'],['me','Looking for more roles.']])},
+ {id:'x4',sample:true,name:'Tom Becker',email:'',li:'',nameAns:'Tom.',yearsText:'About a year.',p1:'Some engineers.',why:'Side income.',status:'Awaiting review',createdAt:Date.now()-172800*1000,transcript:T([['bot','What’s your name, and what kind of roles do you recruit for?'],['me','Tom.'],['bot','What’s your LinkedIn profile URL?'],['me',"I don't have it handy."],['bot','How many years have you been recruiting, and about how many roles have you placed?'],['me','About a year.'],['bot','Tell me about a recent placement: what role, what company, and when?'],['me','Some engineers.'],['bot','Why do you want to recruit with Contrario?'],['me','Side income.']])},
+];
+// Past employers by LinkedIn handle. In production this comes from a profile-data API or the recruiter's uploaded resume (with consent).
+const LINKEDIN_PROFILES={
+  'priya-nair-demo':{headline:'Independent Technical Recruiter · ML & Infrastructure',companies:['Brightpath Talent (agency)','Lumen Health (in-house)','Independent since 2023']},
+  'marcus-webb-demo':{headline:'GTM Recruiter · Founding sales hires',companies:['Summit Sales Search','Fieldwork (in-house)','Independent']},
+  'elena-ruiz-demo':{headline:'Operations Recruiter',companies:['Harbor Staffing','Independent']}
+};
+function handleOf(li){ const m=(li||'').match(/linkedin\.com\/in\/([\w-]+)/i); return m?m[1].toLowerCase():''; }
+function companiesFrom(text){
+  const out=new Set(); const re=/\b(?:at|for|with)\s+([A-Z][\w&.'-]*(?:\s+[A-Z][\w&.'-]*){0,2})/g; let m;
+  while((m=re.exec(text||''))){ const c=m[1].replace(/\s+(Series|In|On|And)$/,'').trim(); if(!/^(I|A|The|Contrario|YC|March|April|May|June|July)$/i.test(c)) out.add(c); }
+  return [...out];
+}
+function buildProfile(s){
+  const yrs = s.y==null ? null : s.y;
+  const stage = /series\s*[a-e]/i.exec(s.p1||''); const date=/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{4}|\b20\d\d\b/i.exec(s.p1||'');
+  const li = LINKEDIN_PROFILES[handleOf(s.li)] || s.liProfile || null;
+  const placedAt = companiesFrom(s.p1);
+  const yt=(s.yearsText||'').toLowerCase();
+  const bullets=[];
+  bullets.push(`${s.spec.replace(' Recruiter','')} recruiter${yrs!=null?` with ${yrs} year${yrs===1?'':'s'} of experience`:''}${/agency/.test(yt)&&/independ/.test(yt)?', agency and independent':/independ/.test(yt)?', independent':/agency/.test(yt)?', agency background':''}.`);
+  if(s.p1) bullets.push(`Recent placement: ${s.p1.replace(/^in\s+/i,'').replace(/\.$/,'')}.`);
+  if(stage) bullets.push(`Places at venture-backed startups (${stage[0].replace(/series/i,'Series').replace(/\s+/,' ')}).`);
+  if(s.why) bullets.push(`Why Contrario: “${s.why.replace(/\.$/,'')}.”`);
+  return {headline: li?li.headline:`${s.spec}${yrs!=null?' · '+yrs+' yrs':''}`, bullets, companies: li?li.companies:[], placedAt, date: date?date[0]:'', hasLi: !!li};
+}
+
+// ===== Contrario Recruiter Fit Rubric (applied to every interview) =====
+const MONTHS={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+const FOLLOWUPS=/^(Could you share a bit more detail|Which types of roles|Could you paste the full link|Roughly how many years|Which company was that|Roughly when was that)/i;
+const titleCase=t=>t.replace(/\b([a-z])/g,(m,c)=>c.toUpperCase());
+function parsePlacement(p){
+  const t=(p||'').replace(/[“”"]/g,'');
+  const roleM=t.match(/(?:placed\s+(?:a|an)\s+|^(?:a|an)\s+|placed\s+)?([A-Za-z][A-Za-z /&-]{2,40}?)\s+(?:at|with|for)\s+/i);
+  const compM=t.match(/\b(?:at|with|for)\s+([A-Za-z0-9][\w&.'-]*(?:\s+(?!a\b|an\b|the\b|series\b|in\b|on\b|last\b|this\b)[A-Za-z0-9][\w&.'-]*){0,2})/i);
+  const stageM=t.match(/\b(series\s*[a-e]|seed|pre-seed|yc|y combinator|startup)\b/i);
+  const dateM=t.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(20\d\d)\b/i) || t.match(/\b(20\d\d)\b/);
+  let role = roleM ? titleCase(roleM[1].replace(/^(i\s+)?(placed|recently placed)\s+/i,'').replace(/^(a|an)\s+/i,'').trim()) : '';
+  if(/^(i|we|some|a few|lots of people)$/i.test(role)) role='';
+  let company = compM ? titleCase(compM[1].trim()) : '';
+  if(/^(a|an|the|startup|company|series)\b/i.test(company)) company='';
+  let monthsAgo=null, dateLabel='';
+  if(dateM){ const y=+(dateM[2]||dateM[1]); const m=dateM[2]?MONTHS[dateM[1].slice(0,3).toLowerCase()]:6; const now=new Date(); monthsAgo=(now.getFullYear()-y)*12+(now.getMonth()-m); dateLabel=dateM[2]?titleCase(dateM[1].slice(0,3))+' '+y:String(y); }
+  const stage = stageM ? (/series/i.test(stageM[1]) ? 'Series '+stageM[1].slice(-1).toUpperCase() : /yc|y combinator/i.test(stageM[1]) ? 'YC' : titleCase(stageM[1])) : '';
+  return {role, company, stage, dateLabel, monthsAgo};
+}
+function runRubric(s){
+  const P=parsePlacement(s.p1), yt=(s.yearsText||'').toLowerCase(), track=/^(Tech|GTM|Operations)/.test(s.spec);
+  const meAnswers=(s.transcript||[]).filter(m=>m.who==='me').map(m=>m.text);
+  const avg=meAnswers.length?meAnswers.reduce((a,b)=>a+b.length,0)/meAnswers.length:0;
+  const followups=(s.transcript||[]).filter(m=>m.who!=='me'&&FOLLOWUPS.test(m.text)).length;
+  const why=(s.why||'');
+  return [
+    {group:'A · Specialty fit', items:[
+      ['Names a clear recruiting specialty', track],
+      ['Specialty matches a Contrario track (Tech, GTM, Operations)', track],
+      ['Names the types of roles they place', !!P.role || /(engineer|account exec|ae\b|sales|founding|ops|operations|ml)/i.test((s.transcript||[]).filter(m=>m.who==='me').map(m=>m.text).join(' '))]]},
+    {group:'B · Experience', items:[
+      ['2+ years of recruiting', s.y!=null && s.y>=2],
+      ['5+ years of recruiting', s.y!=null && s.y>=5],
+      ['Shares background (agency, in-house, or independent)', /(agency|in-house|independent|freelance|firm)/.test(yt)],
+      ['LinkedIn profile provided', !!s.li]]},
+    {group:'C · Verified placement', items:[
+      ['Names the role placed', !!P.role],
+      ['Names the company', !!P.company],
+      ['Gives a date', !!P.dateLabel],
+      ['Company is a venture-backed startup', !!P.stage],
+      ['Placement is within the last 12 months', P.monthsAgo!=null && P.monthsAgo<=12]]},
+    {group:'D · Communication & motivation', items:[
+      ['Specific, full-sentence answers', avg>=30],
+      ['No follow-up questions needed', followups===0],
+      ['Clear reason for joining Contrario', why.length>=20 && /(founder|yc|startup|role|network|reward|early)/i.test(why)]]}
+  ];
+}
+function fitCard(s){
+  const R=s.rub, P=R.P, first=(s.name||'This recruiter').split(' ')[0], strong=s.verdict==='Approved';
+  const an=w=>/^[aeiou]/i.test(w||'')?'an':'a';
+  const specTxt=s.spec.replace(/^(\w+) Recruiter$/,(m,x)=>(x==='GTM'?'GTM':x.toLowerCase())+' recruiter');
+  const rel=[];
+  if(P.company) rel.push(`<b style="font-weight:500">${esc(P.company)}${P.stage?' ('+esc(P.stage)+')':''}</b> is ${/Series [AB]|Seed|YC/.test(P.stage)?'a '+esc(P.stage)+' startup, the same stage as Contrario’s clients (seed to Series B)':P.stage?'a '+esc(P.stage)+' company':'a named company Contrario can verify'}.`);
+  if(P.role) rel.push(`Placing ${an(P.role)} <b style="font-weight:500">${esc(P.role)}</b> matches Contrario’s ${/(account|sales|ae\b|gtm|growth|marketing)/i.test(P.role)?'GTM roles, like Founding AEs and sales leaders':/(engineer|developer|ml|data)/i.test(P.role)?'technical roles, like founding and ML engineers':'open roles'}.`);
+  if(R.roles!=null) rel.push(`About <b style="font-weight:500">${R.roles} roles placed</b>, ${R.roles>=20?'a deep track record':R.roles>=5?'a solid track record':'an early track record'}.`);
+  if(P.monthsAgo!=null) rel.push(P.monthsAgo<=12?`The placement was in <b style="font-weight:500">${esc(P.dateLabel)}</b>, so their network is active right now.`:`The placement was in ${esc(P.dateLabel)}, more than a year ago. Ask about recent work.`);
+  const li=LINKEDIN_PROFILES[handleOf(s.li)];
+  const placed = P.company ? ` who placed ${P.role?an(P.role)+' '+esc(P.role):'a role'} at ${esc(P.company)}${P.dateLabel?' in '+esc(P.dateLabel):''}` : '';
+  const summary=`${esc(first)} is ${/unclear/i.test(specTxt)?'a recruiter with no clear specialty':an(specTxt)+' '+esc(specTxt)}${R.years!=null?` with ${R.years} year${R.years===1?'':'s'} of experience`:''}${placed}. Passed ${R.passed} of ${R.count} checks on Contrario’s rubric.`;
+  const T=s.total, tone = T>=75?{bg:'#ECFDF3',bd:'#ABEFC6',fg:'#067647',bar:'#17B26A',lbl:'Passing'} : T>=60?{bg:'#FFFAEB',bd:'#FEDF89',fg:'#B54708',bar:'#F79009',lbl:'Borderline'} : {bg:'#FEF3F2',bd:'#FECDCA',fg:'#B42318',bar:'#F04438',lbl:'Not passing'};
+  const lab=t=>`<div style="font-size:12px;font-weight:500;letter-spacing:.8px;color:#6B7280;margin-bottom:10px">${t}</div>`;
+  const groupCard=g=>{ const pct=g.got/g.max; const gc=pct>=.75?'#17B26A':pct>=.6?'#F79009':'#F04438';
+    return `<div style="border:1px solid #E5E7EB;border-radius:10px;padding:14px 14px 8px;background:#FFFFFE">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:500"><span>${esc(g.id)} · ${esc(g.name)}</span><span style="color:${gc}">${g.got}/${g.max}</span></div>
+      <div style="height:4px;background:#F3F4F6;border-radius:2px;margin:8px 0 12px"><div style="height:4px;border-radius:2px;width:${pct*100}%;background:${gc}"></div></div>
+      ${g.checks.map(c=>`<div style="display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.4;margin-bottom:8px;color:${c.ok?'#111827':'#9CA3AF'}"><span aria-hidden="true" style="flex:none;width:16px;height:16px;margin-top:1px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;${c.ok?'background:#111827;color:#F9FAFB':'border:1px solid #D1D5DB'}">${c.ok?'✓':''}</span><span style="flex:1">${esc(c.text)}<span style="position:absolute;width:1px;height:1px;overflow:hidden">${c.ok?' (yes)':' (no)'}</span></span><span style="flex:none;font-size:13px;font-variant-numeric:tabular-nums;${c.ok?'font-weight:500':''}">${c.ok?'+'+c.pts:'0/'+c.pts}</span></div>`).join('')}
+    </div>`; };
+  return `<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px">
+      <div style="min-width:0;flex:1">
+        <div style="font-size:13px;font-weight:500;letter-spacing:1px;color:#6B7280;margin-bottom:8px">${strong?'WHY THIS RECRUITER IS A BEST FIT':'FIT ASSESSMENT · NEEDS A CLOSER LOOK'}</div>
+        <p style="margin:0;font-size:16px;line-height:1.6">${summary}</p>
+        ${s.li?`<a href="https://${esc(s.li.replace(/^https?:\/\//,''))}" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;font-size:13px">View LinkedIn →</a>`:''}
+      </div>
+      <div style="flex:none;text-align:center;min-width:112px;padding:12px 16px;border-radius:12px;background:${tone.bg};border:1px solid ${tone.bd};color:${tone.fg}">
+        <div style="font-size:12px;font-weight:500;letter-spacing:.5px">OVERALL</div>
+        <div style="font-size:36px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums">${T}<span style="font-size:15px;font-weight:500">/100</span></div>
+        <div style="font-size:13px;font-weight:500">${tone.lbl}</div>
+      </div>
+    </div>
+    <div style="height:6px;background:#F3F4F6;border-radius:3px;margin-bottom:6px;position:relative"><div style="height:6px;border-radius:3px;width:${T}%;background:${tone.bar}"></div><span style="position:absolute;left:60%;top:-3px;width:1px;height:12px;background:#9CA3AF"></span><span style="position:absolute;left:75%;top:-3px;width:1px;height:12px;background:#9CA3AF"></span></div>
+    <div style="display:flex;gap:14px;font-size:12px;color:#6B7280;margin-bottom:22px;flex-wrap:wrap"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#17B26A;margin-right:5px"></i>75+ passing</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#F79009;margin-right:5px"></i>60–74 borderline</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#F04438;margin-right:5px"></i>Under 60 not passing</span></div>
+    ${rel.length?`${lab('HOW THEY RELATE TO CONTRARIO')}<ul style="margin:0 0 22px;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.5;color:#374151">${rel.map(r=>`<li>${r}</li>`).join('')}</ul>`:''}
+    ${lab('CONTRARIO RECRUITER FIT RUBRIC')}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">${R.groups.map(groupCard).join('')}</div>
+    ${s.flags.length?`<div style="margin-top:16px;font-size:14px;color:#374151"><b style="font-weight:500">Flags:</b> ${esc(s.flags.join(' · '))}</div>`:''}
+    ${li?`<div style="margin-top:16px">${lab('PAST COMPANIES · FROM LINKEDIN')}${li.companies.map(c=>`<span class="pill" style="display:inline-block;margin:0 6px 6px 0;border-color:#D1D5DB;color:#111827;background:#FFFFFE">${esc(c)}</span>`).join('')}</div>`:''}
+  </div>`;
+}
+
+let subs=[], filter='All', selId=null, clipIdx=0, urls=[];
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'Just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':Math.round(m/1440)+' days ago';};
+let ACCTS=[], LOGINS=[], fsOK=false, view='interviews';
+async function load(){
+  let local=[]; try{ local=await DB.all(); }catch(e){}
+  const byId={}; local.forEach(r=>byId[r.id]=r);
+  let cloud=[];
+  try{
+    const T=await FB.team();
+    if(!T){ location.replace('/team-login/?login=1'); return; }
+    const {db}=T; const wt=document.getElementById('whoTeam'); if(wt) wt.textContent='Signed in as '+(T.member.name||T.user.email);
+    const [iv,us,lg]=await Promise.all([db.collection('interviews').get(), db.collection('users').get(), db.collection('logins').orderBy('at','desc').limit(100).get()]);
+    cloud=iv.docs.map(d=>{ const x=d.data(); x.id=d.id; const l=byId[d.id]; if(l){ x.clips=l.clips; x.full=l.full; } if(!x.createdAt && x.submittedAt && x.submittedAt.toMillis) x.createdAt=x.submittedAt.toMillis(); return x; });
+    ACCTS=us.docs.map(d=>Object.assign({uid:d.id}, d.data()));
+    LOGINS=lg.docs.map(d=>d.data()); fsOK=true;
+  }catch(e){ console.warn('Firebase load failed', e); fsOK=false; }
+  const cloudIds=new Set(cloud.map(x=>x.id));
+  let real=[...cloud, ...local.filter(r=>!cloudIds.has(r.id))];
+  real.forEach(r=>r.isNew = r.status==='Awaiting review');
+  subs=[...real,...SAMPLES];
+  subs.forEach(x=>{ const firstMe=(x.transcript||[]).find(m=>m.who==='me'); x.rub=Rubric.scoreRubric({nameAns:x.nameAns||(firstMe?firstMe.text:''), yearsAns:x.yearsText||'', p1:x.p1||'', why:x.why||'', li:x.li||'', transcript:x.transcript||[]}); x.total=x.rub.total; x.verdict=x.rub.verdict; x.flags=x.rub.flags; x.y=x.rub.years; x.spec=x.rub.spec; });
+  subs.sort((a,b)=>b.total-a.total);
+  const newest=real.sort((a,b)=>b.createdAt-a.createdAt)[0];
+  if(!selId) selId=(newest||subs[0]||{}).id;
+  render(); if(view==='accounts') renderAccounts();
+}
+function fmt(t){ if(!t) return '—'; const d=t.toDate?t.toDate():new Date(t); return d.toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}); }
+function setView(v){ view=v; document.getElementById('interviewsView').classList.toggle('hidden',v!=='interviews'); document.getElementById('accountsView').classList.toggle('hidden',v!=='accounts'); document.querySelectorAll('#viewTabs .seg').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); if(v==='accounts') renderAccounts(); else render(); }
+document.querySelectorAll('#viewTabs .seg').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+function renderAccounts(){
+  const el=document.getElementById('accountsView');
+  if(!fsOK){ el.innerHTML='<div class="card empty">Couldn’t reach the account database. Check your connection and refresh.</div>'; return; }
+  const sec=t=>(t&&t.seconds)||0;
+  const rows=[...ACCTS].sort((a,b)=>sec(b.createdAt)-sec(a.createdAt));
+  const done=ACCTS.filter(a=>a.interviewStatus==='Submitted').length;
+  el.innerHTML=`<div class="kpis"><div class="kpi"><b>${ACCTS.length}</b><span>Recruiter accounts</span></div><div class="kpi"><b>${done}</b><span>Interviews submitted</span></div><div class="kpi"><b>${ACCTS.length-done}</b><span>Signed up, not interviewed</span></div><div class="kpi"><b>${LOGINS.length}</b><span>Recent sign-ins</span></div></div>
+  <div class="card" style="overflow-x:auto"><table class="acct"><thead><tr><th>Recruiter</th><th>Email</th><th>Account created</th><th>Last login</th><th>Logins</th><th>Interview</th></tr></thead><tbody>${rows.length?rows.map(a=>`<tr><td><b style="font-weight:500">${esc(a.name)}</b></td><td>${esc(a.email)}</td><td>${fmt(a.createdAt)}</td><td>${fmt(a.lastLoginAt)}</td><td>${a.loginCount||1}</td><td>${a.interviewStatus==='Submitted'?`<button class="link" style="color:#111827" data-open="${esc(a.uid)}">Submitted · view</button>`:'<span class="muted">Not started</span>'}</td></tr>`).join(''):'<tr><td colspan="6" class="muted">No recruiter accounts yet. They appear here as soon as someone signs up with an invite code.</td></tr>'}</tbody></table></div>
+  <div class="card"><h3 style="margin:0 0 10px;font-size:16px;font-weight:600">Sign-in activity</h3>${LOGINS.length?LOGINS.slice(0,25).map(l=>`<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-size:14px;padding:8px 0;border-top:1px solid #F3F4F6"><span><b style="font-weight:500">${esc(l.name||l.email)}</b> · ${esc(l.event)}</span><span class="muted">${esc(l.device||'')} · ${fmt(l.at)}</span></div>`).join(''):'<p class="muted" style="margin:0;font-size:14px">No sign-ins yet.</p>'}</div>`;
+  el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{ selId=b.dataset.open; setView('interviews'); });
+}
+function render(){
+  const real=subs.filter(s=>!s.sample), newest=[...real].sort((a,b)=>b.createdAt-a.createdAt)[0];
+  document.getElementById('slack').innerHTML = newest ? `<div class="slack"><span class="av">SB</span><div style="font-size:14px;line-height:1.5"><b style="font-weight:600">Scorecard Bot</b> <span class="muted" style="font-size:12px">#recruiter-vetting · ${ago(newest.createdAt)}</span><br>New applicant: <b style="font-weight:500">${esc(newest.name)}</b> · ${esc(newest.spec)} · AI score ${newest.total}/100 · ${LABEL[newest.verdict]}${newest.email?' · '+esc(newest.email):''}</div></div>` : `<div class="slack"><span class="av">SB</span><div style="font-size:14px;line-height:1.5"><b style="font-weight:600">Scorecard Bot</b> <span class="muted" style="font-size:12px">#recruiter-vetting</span><br>No new interviews yet. Complete one at <a href="/">the invite page</a> (code 1234) and it will appear here.</div></div>`;
+  const n=v=>subs.filter(s=>s.verdict===v).length;
+  document.getElementById('kpis').innerHTML=`<div class="kpi"><b>${subs.length}</b><span>Interviews</span></div><div class="kpi"><b>${subs.filter(s=>s.status==='Awaiting review').length}</b><span>Awaiting your decision</span></div><div class="kpi"><b>${n('Approved')}</b><span>Strong matches</span></div><div class="kpi"><b>${subs.filter(s=>s.status==='Contacted').length}</b><span>Contacted</span></div>`;
+  document.getElementById('filters').innerHTML=['All','Tech','GTM','Operations','Needs review'].map(f=>`<button class="seg ${f===filter?'on':''}" data-f="${f}">${f}</button>`).join('');
+  document.querySelectorAll('#filters .seg').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render();});
+  const shown=subs.filter(s=>filter==='All'||(filter==='Needs review'?s.verdict==='Review':s.spec.startsWith(filter)));
+  document.getElementById('list').innerHTML=shown.length?shown.map(s=>`<button class="item ${s.id===selId?'sel':''}" data-id="${s.id}"><div style="min-width:0"><div class="nm">${esc(s.name)}${s.isNew?'<span class="new">New</span>':''}</div><div class="meta">${esc(s.spec)} · ${ago(s.createdAt)} · ${esc(s.status)}</div></div><span class="pill ${CLS[s.verdict]}">${LABEL[s.verdict]}</span><span class="score">${s.total}</span></button>`).join(''):'<div class="empty">No interviews match this filter.</div>';
+  document.querySelectorAll('#list .item').forEach(b=>b.onclick=()=>{selId=b.dataset.id;const x=subs.find(y=>y.id===b.dataset.id);clipIdx=(x&&x.full)?-1:0;render();});
+  renderDetail();
+}
+function renderDetail(){
+  urls.forEach(u=>URL.revokeObjectURL(u)); urls=[];
+  const s=subs.find(x=>x.id===selId), el=document.getElementById('detail');
+  if(!s){ el.innerHTML='<div class="card empty">Select an interview.</div>'; return; }
+  const pairs=[]; let curQ=null;
+  (s.transcript||[]).forEach(m=>{ if(m.who!=='me'){ curQ=m.text; } else pairs.push({q:curQ||'',a:m.text}); });
+  const clips=(s.clips||[]).filter(c=>c&&c.blob).map(c=>{const u=URL.createObjectURL(c.blob);urls.push(u);return {q:c.q,url:u};});
+  const fullUrl = s.full ? (urls.push(URL.createObjectURL(s.full)), urls[urls.length-1]) : null;
+  const hasReal=clips.length>0;
+  const src=(clipIdx===-1&&fullUrl)?fullUrl:hasReal?(clips[clipIdx]||clips[0]).url:'/media/applicant.mp4';
+  const bar=(l,v,m)=>`<div class="bar"><div class="t"><span>${l}</span><span>${v}/${m}</span></div><div class="track"><div class="fill" style="width:${v/m*100}%"></div></div></div>`;
+  el.innerHTML=`
+  <div class="card">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:baseline;margin-bottom:14px">
+      <div><div style="font-size:24px;font-weight:500">${esc(s.name)}</div><div class="muted" style="font-size:14px">${esc(s.spec)} · ${s.y==null?'Experience not given':s.y+(s.y===1?' year':' years')} · ${ago(s.createdAt)}</div></div>
+      <div style="display:flex;gap:10px;align-items:center"><span class="pill ${CLS[s.verdict]}">${LABEL[s.verdict]}</span><span style="font-size:32px;font-weight:500">${s.total}<span class="muted" style="font-size:15px">/100</span></span></div>
+    </div>
+    <video id="player" src="${src}" ${hasReal?'':'poster="/media/applicant.jpg" loop muted'} controls playsinline></video>
+    ${fullUrl?`<div style="display:flex;gap:8px;margin-top:10px"><button class="seg ${clipIdx===-1?'on':''}" id="fullBtn">▶ Full interview</button></div>`:''}<div class="muted" style="font-size:12px;margin-top:6px">${clipIdx===-1?'Full interview, all answers in one video':hasReal?'Recording of answer '+(clipIdx+1)+' of '+clips.length:(s.sample?'Sample applicant · demo footage':'Camera was blocked during this interview · demo footage shown')}</div>
+    <div class="clips">${pairs.map((p,i)=>{ const ci=hasReal?clips.findIndex(c=>c.q===p.q):-1; return `<button class="clip ${hasReal&&ci===clipIdx?'on':''}" data-ci="${ci}"><span class="pb"><svg width="12" height="12" viewBox="0 0 24 24" fill="${hasReal&&ci===clipIdx?'#F9FAFB':'#111827'}" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span><span style="min-width:0"><div class="q">${esc(p.q)}</div><div class="a">${esc(p.a)}</div></span></button>`; }).join('')}</div>
+  </div>
+  ${fitCard(s)}
+  <div class="card"><table>
+    <tr><th>Email</th><td>${s.email?`<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`:'<span class="muted">Not provided</span>'}</td></tr>
+    <tr><th>LinkedIn</th><td>${s.li?`<a href="https://${esc(s.li.replace(/^https?:\/\//,''))}" target="_blank" rel="noopener">${esc(s.li)}</a>`:'<span class="muted">Not provided</span>'}</td></tr>
+    <tr><th>Experience</th><td>${esc(s.yearsText||'')}</td></tr>
+    <tr><th>Placement</th><td>${esc(s.p1)}</td></tr>
+    <tr><th>Why Contrario</th><td>${esc(s.why)}</td></tr>
+    <tr><th>Status</th><td>${esc(s.status)}</td></tr>
+  </table></div>
+  <div class="card" style="border:1.5px solid #111827;display:flex;flex-direction:column;gap:12px">
+    <div style="font-size:17px;font-weight:500">Your decision</div>
+    <div class="dec">${[['Contacted','Contact'],['On hold','Hold'],['Passed','Pass']].map(([v,l])=>`<button class="${s.status===v?'primary':''}" data-d="${v}">${l}</button>`).join('')}</div>
+    <textarea id="note" placeholder="Note for the team (optional)">${esc(s.note||'')}</textarea>
+    <div id="mailBox"></div>
+    ${(s.log||[]).length?`<div style="font-size:13px;color:#374151;border-top:1px solid #E5E7EB;padding-top:10px">${s.log.map(l=>'<div>✓ '+esc(l)+'</div>').join('')}</div>`:''}
+    <span class="muted" style="font-size:12px">The AI only suggests. Nothing is sent to the recruiter until you decide.</span>
+  </div>`;
+  const fb=document.getElementById('fullBtn'); if(fb) fb.onclick=()=>{ clipIdx=-1; renderDetail(); document.getElementById('player').play().catch(()=>{}); };
+  el.querySelectorAll('.clip').forEach(b=>b.onclick=()=>{ const ci=+b.dataset.ci; if(ci>=0){ clipIdx=ci; renderDetail(); document.getElementById('player').play().catch(()=>{}); } else document.getElementById('player').play().catch(()=>{}); });
+  const save=async()=>{ s.note=document.getElementById('note').value; s.isNew=false; if(!s.sample){ try{ const c=Object.assign({},s); delete c.isNew; await DB.put(c); }catch(e){} if(s.uid){ try{ const T=await FB.team(); if(!T) return; await T.db.collection('interviews').doc(s.id).update({status:s.status||'', note:s.note||''}); }catch(e){} } } };
+  el.querySelectorAll('.dec button').forEach(b=>b.onclick=async()=>{ s.status=b.dataset.d; await save(); render(); openMail(s); });
+  if(s.status==='Contacted'||s.status==='Passed') openMail(s, true);
+  function openMail(sub, quiet){
+    const box=document.getElementById('mailBox'); if(!box) return;
+    if(sub.status==='On hold'){ box.innerHTML='<p class="muted" style="margin:0;font-size:13px">On hold: no email is sent. Decide later with Contact or Pass.</p>'; return; }
+    const first=(sub.name||'there').split(' ')[0];
+    const T={
+      Contacted:{tag:'Acceptance email',subject:'Next steps with Contrario',body:`Hi ${first},\n\nThank you for completing Contrario’s recruiter interview. You did a great job, and we’d love to move you forward to the next round.\n\nPlease pick a time for a 20-minute onboarding call with our team: [scheduling link]\n\nWe’re excited to have you in the network.\n\nBest,\nThe Contrario Team`},
+      Passed:{tag:'Rejection email',subject:'Your Contrario recruiter application',body:`Hi ${first},\n\nThank you for taking the time to complete Contrario’s recruiter interview. After reviewing your interview, we’ve decided not to move forward right now, as it isn’t the best fit for our current roles.\n\nWe’ll keep your profile on file and may reach out as new roles open up.\n\nWishing you the best,\nThe Contrario Team`}
+    }[sub.status];
+    if(!T){ box.innerHTML=''; return; }
+    const sent=(sub.log||[]).some(l=>l.startsWith(T.tag));
+    box.innerHTML=`<div style="border:1px solid #E5E7EB;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;background:#FAFAFA">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;font-weight:500;letter-spacing:1px;color:#6B7280">${T.tag.toUpperCase()} · AUTOMATED</span>${sent?'<span class="pill strong">Sent</span>':''}</div>
+      <label style="font-size:13px;color:#6B7280">To<input id="mTo" value="${esc(sub.email||'')}" placeholder="No email on file" style="display:block;width:100%;margin-top:4px;border:1px solid #D1D5DB;border-radius:8px;padding:9px 10px;font:14px Inter,sans-serif"></label>
+      <label style="font-size:13px;color:#6B7280">Subject<input id="mSubj" value="${esc(T.subject)}" style="display:block;width:100%;margin-top:4px;border:1px solid #D1D5DB;border-radius:8px;padding:9px 10px;font:14px Inter,sans-serif"></label>
+      <label style="font-size:13px;color:#6B7280">Message<textarea id="mBody" style="margin-top:4px;min-height:190px">${esc(T.body)}</textarea></label>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button id="mSend" class="seg on" style="min-height:44px">Send email</button><span id="mMsg" class="muted" style="font-size:13px"></span></div>
+    </div>`;
+    document.getElementById('mSend').onclick=async()=>{
+      const to=document.getElementById('mTo').value.trim(), msg=document.getElementById('mMsg');
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){ msg.style.color='#B42318'; msg.textContent='Add a valid email address first.'; return; }
+      const subj=document.getElementById('mSubj').value, body=document.getElementById('mBody').value;
+      sub.email=to; sub.log=(sub.log||[]).concat(`${T.tag} sent to ${to} · ${new Date().toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`);
+      await save();
+      window.location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+      renderDetail();
+    };
+    if(!quiet) box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+}
+document.getElementById('clearBtn').onclick=async()=>{ await DB.clear(); try{ const T=await FB.team(); if(!T) return; const db=T.db; const iv=await db.collection('interviews').get(); await Promise.all(iv.docs.map(d=>d.ref.delete())); const us=await db.collection('users').get(); await Promise.all(us.docs.map(d=>d.ref.update({interviewStatus:'Not started'}))); }catch(e){ console.warn(e); } try{ localStorage.removeItem('scorecardUsed'); sessionStorage.removeItem('scorecardInvite'); }catch(e){} selId=null; load(); };
+load();
+window.addEventListener('focus',load);
+</script>
+</body>
+</html>

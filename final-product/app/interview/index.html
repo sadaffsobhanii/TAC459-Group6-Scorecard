@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0B0F19">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scorecard">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/icon-180.png">
+
+<title>Recruiter Vetting Interviewer (Capstone Prototype)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;background:#fafafa;color:#111827;line-height:1.5}
+  .wrap{max-width:820px;margin:0 auto;padding:28px 18px 60px}
+  .topbar{background:rgba(250,250,250,.9);border-bottom:1px solid #e5e7eb;position:sticky;top:0;z-index:5}
+  .topbar .in{max-width:820px;margin:0 auto;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+  .topbar b{font-weight:600;letter-spacing:-0.01em}
+  .pill{font-size:12px;color:#6b7280;border:1px solid #e5e7eb;border-radius:999px;padding:4px 10px;background:#fff}
+  .steps{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+  .step{flex:1;min-width:150px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #e5e7eb;color:#777;font-size:13px}
+  .step b{display:block;color:#555;font-weight:600}
+  .step.on{background:#111827;color:#d1d5db}.step.on b{color:#fff}
+  .step.done{background:#e5e7eb;color:#111827}.step.done b{color:#111827}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:28px;box-shadow:0 1px 2px rgba(17,24,39,.04)}
+  h1{font-size:40px;line-height:1.1;letter-spacing:-0.02em;margin:0 0 10px;font-weight:500}
+  h2{font-size:24px;letter-spacing:-0.01em;margin:0 0 12px;font-weight:500}
+  p.sub{color:#666;margin:0 0 18px}
+  button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:11px 18px;font-weight:500}
+  .primary{background:#111827;color:#fff}.primary:hover{background:#000000}
+  .ghost{background:#fff;color:#111827;border:1px solid #e5e7eb}.ghost:hover{background:#f9fafb}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .chat{height:420px;overflow-y:auto;padding:4px 2px 10px;display:flex;flex-direction:column;gap:10px}
+  .stage{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .tile{position:relative;aspect-ratio:16/10;border-radius:12px;background:#111827;color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px solid transparent;transition:border-color .2s}
+  .tile.speaking{border-color:#111827}
+  .tile .lbl{position:absolute;left:10px;bottom:8px;font-size:12px;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:6px}
+  .face{width:84px;height:84px;border-radius:50%;background:#111827;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;position:relative}
+  .tile.speaking .face::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid #9ca3af;animation:pulse 1.2s ease-out infinite}
+  .me-tile{background:#2b2b2b}.me-tile .face{background:#5f5e5a}
+  @keyframes pulse{from{transform:scale(.9);opacity:1}to{transform:scale(1.25);opacity:0}}
+  .rec{position:absolute;top:8px;left:10px;font-size:12px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:6px}
+  .rec i{width:8px;height:8px;border-radius:50%;background:#e24b4a;display:inline-block}
+  .timer{position:absolute;top:8px;right:10px;font-size:12px;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:6px}
+  .caption{background:#111827;color:#fff;border-radius:10px;padding:12px 14px;font-size:16px;min-height:52px;margin-bottom:10px}
+  .caption small{display:block;color:#9ca3af;font-size:12px;margin-bottom:2px}
+  .bars2{display:flex;gap:3px;align-items:flex-end;height:16px;position:absolute;right:10px;bottom:9px}
+  .bars2 span{width:3px;background:#9ca3af;border-radius:2px;height:4px}
+  .tile.speaking .bars2 span{animation:eq .6s ease-in-out infinite alternate}
+  .tile.speaking .bars2 span:nth-child(2){animation-delay:.15s}.tile.speaking .bars2 span:nth-child(3){animation-delay:.3s}
+  @keyframes eq{to{height:16px}}
+  .ctrl{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+  .ctrl button{padding:7px 12px;font-size:13px}
+  @media (prefers-reduced-motion: reduce){.tile.speaking .face::after,.tile.speaking .bars2 span{animation:none}}
+  .chat{height:170px}
+  @media (max-width:560px){.stage{grid-template-columns:1fr}}
+  .cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  .tile>*:not(.cam){z-index:1}
+  .tile{background:#e5e7eb;aspect-ratio:2/1;border:3px solid transparent}
+  .tile.speaking{border-color:#16a34a}
+  .tile .lbl,.rec,.timer{background:rgba(17,24,39,.6)}
+  .camoff{position:absolute;bottom:34px;font-size:11px;color:#d1d5db}
+  .caprow{display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px;font-size:12px;color:#6b7280}
+  .caprow .r{display:flex;gap:10px;align-items:center}
+  .msg{max-width:82%;padding:10px 14px;border-radius:14px;font-size:15px;white-space:pre-wrap}
+  .bot{background:#f3f4f6;align-self:flex-start;border-bottom-left-radius:4px}
+  .me{background:#111827;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+  .follow{border:1px dashed #d1d5db;background:#f9fafb}
+  .input{display:flex;gap:8px;margin-top:12px}
+  textarea{flex:1;font:inherit;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;resize:none;height:52px}
+  textarea:focus{outline:2px solid #d1d5db;border-color:#111827}
+  .err{color:#a32d2d;font-size:13px;min-height:18px;margin-top:4px}
+  .hidden{display:none}
+  .score{font-size:44px;font-weight:600;margin:0}
+  .badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:600;margin-left:8px;vertical-align:middle}
+  .ok{background:#eaf3de;color:#27500a}.rev{background:#faeeda;color:#633806}.no{background:#fcebeb;color:#791f1f}
+  .bars{margin:18px 0}
+  .bar{margin-bottom:10px;font-size:14px}
+  .bar .t{display:flex;justify-content:space-between}
+  .track{height:8px;background:#f3f4f6;border-radius:6px;overflow:hidden;margin-top:4px}
+  .fill{height:100%;background:#111827}
+  .slack{border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin-top:18px;background:#fbfbfa}
+  .slack .hdr{font-size:13px;color:#666;margin-bottom:10px}
+  .slack .bubble{display:flex;gap:10px}
+  .avatar{width:36px;height:36px;border-radius:8px;background:#111827;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+  .slack .body{font-size:14px;white-space:pre-wrap}
+  .slack .name{font-weight:600}
+  .slots{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .slot{background:#fff;border:1px solid #d1d5db;color:#111827}
+  .slot:hover{background:#f3f4f6}
+  .note{font-size:12px;color:#888;margin-top:22px}
+  .dash{border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin-top:18px}
+  table.prof{width:100%;border-collapse:collapse;font-size:14px}
+  table.prof th{text-align:left;width:150px;color:#555;font-weight:500;vertical-align:top;padding:6px 8px 6px 0;border-bottom:1px solid #f3f4f6}
+  table.prof td{padding:6px 0;border-bottom:1px solid #f3f4f6}
+  table.prof a{color:#111827}
+  details.tx{margin-top:12px}
+  details.tx summary{cursor:pointer;color:#111827;font-weight:500;font-size:14px}
+  .tx .msg{display:block}
+  .tx .me{margin-left:auto}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .kpis div{background:#fafafa;border-radius:10px;padding:10px;font-size:12px;color:#666}
+  .kpis b{display:block;font-size:22px;color:#111827;font-weight:600}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .sub{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1px solid #e5e7eb;padding:10px;border-radius:12px;width:100%}
+  .sub:hover{border-color:#9ca3af;background:#f9fafb}
+  .thumb{position:relative;width:96px;height:60px;border-radius:8px;background:#2b2b2b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+  .thumb i{position:absolute;bottom:4px;right:6px;font-style:normal;font-size:10px;background:rgba(0,0,0,.5);padding:1px 5px;border-radius:4px}
+  .meta{flex:1;display:flex;flex-direction:column;font-size:13px;color:#555}
+  .meta b{font-size:15px;color:#111827}
+  .sc{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .sc b{font-size:22px}
+  .star{font-size:11px;background:#f3f4f6;color:#111827;padding:2px 7px;border-radius:999px;font-weight:600}
+  .new{font-size:11px;background:#eaf3de;color:#27500a;padding:2px 7px;border-radius:999px;font-weight:600}
+  @media (max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  ul.flags{margin:6px 0 0;padding-left:20px;font-size:14px}
+  .recbar{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}
+  .recbtn{display:flex;align-items:center;gap:10px;background:#111827;color:#fff;border-radius:999px;padding:14px 22px;font-size:16px;font-weight:600;min-height:52px}
+  .recbtn .recdot{width:14px;height:14px;border-radius:50%;background:#e24b4a}
+  .recbtn.on{background:#b91c1c}.recbtn.on .recdot{border-radius:3px;background:#fff}
+  .recbtn:disabled{opacity:.4;cursor:default}
+  .rectime{font-size:13px;color:#6b7280}
+  .linkbar{display:flex;gap:8px;margin-top:12px}
+  .linkbar input{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #d1d5db;border-radius:10px;min-height:48px}
+  .linkbar input:focus{outline:2px solid #d1d5db;border-color:#111827}
+  .linkbar.hidden{display:none}
+  .camoff{bottom:auto!important;top:10px;right:10px;left:auto;max-width:60%;text-align:right;font-size:11px;color:#6b7280!important}
+
+/* ---- App shell: full screen on a phone, phone-shaped on a laptop ---- */
+html{background:#0B0F19}
+body.app{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;background:#FAFAFA;position:relative}
+@media (min-width:600px){ body.app{margin:24px auto;min-height:calc(100vh - 48px);border-radius:36px;overflow:hidden;box-shadow:0 0 0 10px #1F2937,0 30px 80px rgba(0,0,0,.5)} }
+
+body.app .wrap{padding:14px 12px 24px}
+body.app .topbar .in{padding:12px 16px}
+body.app .card{padding:18px 16px;border-radius:20px}
+body.app h1{font-size:30px}
+body.app .stage{grid-template-columns:1fr 1fr;gap:8px}
+body.app .tile{aspect-ratio:3/4}
+body.app .face{width:64px;height:64px;font-size:22px}
+body.app .caption{font-size:15px}
+body.app .chat{height:auto;max-height:220px}
+body.app .recbar{position:sticky;bottom:0;background:#fff;padding:12px 0 4px;margin-top:8px}
+body.app .recbtn{flex:1;justify-content:center}
+body.app .rectime{width:100%;text-align:center}
+body.app .note{font-size:11px}
+body.app .pill{display:none}
+</style>
+</head>
+<body class="app">
+<div class="topbar"><div class="in"><a href="https://contrario-scorecard.pages.dev" style="color:#111827;text-decoration:none"><b>Scorecard</b></a><span class="pill">Capstone prototype for Contrario</span></div></div>
+<div class="wrap">
+  <div class="card" id="landing">
+    <div style="font-size:12px;color:#888;margin-bottom:6px">USC TAC 459 capstone prototype · built for Contrario · not an official Contrario page</div>
+    <h1>Recruiter video interview</h1>
+    <p class="sub" id="who" style="font-size:13px;margin:0 0 8px"></p>
+    <p class="sub">✓ Invite accepted. You’ll answer 5 short questions on video, about 5 minutes. Allow your camera and microphone when your browser asks.</p>
+    <div class="row">
+      <button class="primary" onclick="startInterview()">Start my interview</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="interview">
+    <div class="stage">
+      <div class="tile" id="aiTile"><img class="cam" src="/media/ceo.png" alt="" aria-hidden="true" style="object-fit:cover;object-position:50% 20%"><div class="rec"><i></i>REC</div><div class="timer" id="timer">00:00</div><div class="lbl">Contrario AI Interviewer</div><div class="bars2"><span></span><span></span><span></span></div></div>
+      <div class="tile me-tile" id="meTile"><video class="cam" id="meCam" src="/media/applicant.mp4" poster="/media/applicant.jpg" muted loop playsinline aria-hidden="true" style="display:none"></video><div class="face" id="meFace">You</div><div class="camoff" id="camOff">Camera preview not available in this demo</div><div class="lbl" id="meLbl">Recruiter applicant</div><div class="bars2"><span></span><span></span><span></span></div></div>
+    </div>
+    <div class="caption" id="caption" aria-live="polite"><small>Interviewer</small><span id="capText">Connecting...</span></div>
+    <div class="caprow"><span>Live captions</span><span class="r"><button class="ghost" id="voiceBtn" style="padding:5px 10px;font-size:12px" onclick="toggleVoice()">Interviewer voice: On</button><span id="qcount"></span></span></div>
+    <div class="chat" id="chat"></div>
+    <form class="linkbar hidden" id="linkForm">
+      <input id="linkIn" type="text" inputmode="url" autocomplete="url" placeholder="linkedin.com/in/your-name" aria-label="Your LinkedIn profile URL">
+      <button class="primary" type="submit">Submit</button>
+    </form>
+    <div class="recbar" id="recBar">
+      <button type="button" class="recbtn" id="recBtn" onclick="toggleRec()"><span class="recdot" id="recDot"></span><span id="recLbl">Record answer</span></button>
+      <span class="rectime" id="recTime">Video answers only · up to 2:00</span>
+    </div>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card hidden" id="results"></div>
+  <div class="card hidden" id="team"></div>
+
+  <p class="note">Prototype for the USC TAC 459 capstone. Every answer is recorded on video. If your browser blocks the camera in this preview, demo footage and a sample transcript are used instead. The demo recruiter footage is from the team's concept video. The production version records the recruiter's webcam and sends it to Contrario's team dashboard, where it's scored by the Grok API. Demo data only. Not affiliated with or endorsed by Contrario.</p>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/fb-config.js"></script>
+<script src="/fb.js"></script>
+<script src="/rubric.js"></script>
+<script>
+// Recruiters must be signed in. One interview per account.
+window.ME=null; window.MEPROFILE={}; window.ALREADY=false;
+FB.ready.then(async u=>{
+  if(!u || u.isAnonymous){ if(!location.search.includes("demo")) location.replace("/account/"); return; }
+  window.ME=u; window.MEPROFILE=(await FB.getProfile(u.uid))||{};
+  const who=document.getElementById('who'); if(who) who.innerHTML='Signed in as <b>'+esc(MEPROFILE.name||u.displayName||'')+'</b> · '+esc(u.email)+' · <a href="#" onclick="FB.logOut().then(()=>location.href=\'/\');return false">Log out</a>';
+  if(await FB.hasInterview(u.uid)){ window.ALREADY=true; showUsed(); }
+});
+const QUESTIONS = [
+  {k:"name", q:"Hi! Thanks for joining Contrario's recruiter interview. It's 5 quick questions.\n\nFirst: what's your name, and what kind of roles do you recruit for (for example: tech, GTM, or operations)?"},
+  {k:"linkedin", q:"Great. What's your LinkedIn profile URL?"},
+  {k:"years", q:"How many years have you been recruiting, and about how many roles have you placed?"},
+  {k:"p1", q:"Tell me about a recent placement: what role, what company, and when?"},
+  {k:"why", q:"Last one: why do you want to recruit with Contrario?"}
+];
+const SCRIPTS = {
+  strong: [
+    "Jordan Lee. I'm a technical recruiter focused on software and ML engineers.",
+    "linkedin.com/in/jordan-lee-demo",
+    "4 years, 2 at an agency and 2 independent, and I have placed over 40 roles.",
+    "In March 2026 I placed a Senior Backend Engineer at Ramp, a Series B fintech.",
+    "I love working with early-stage founders, and Contrario gives me access to the best YC roles in one place."
+  ],
+  weak: [
+    "Sam",
+    "I don't have it handy.",
+    "a while",
+    "I've placed lots of people.",
+    "Money."
+  ]
+};
+
+let qi = 0, followed = false, answers = {}, busy = false, transcript = [];
+const chat = document.getElementById('chat');
+const err = document.getElementById('err');
+
+function inputMode(){
+  const k = QUESTIONS[Math.min(qi,QUESTIONS.length-1)].k;
+  const link = k==='linkedin' && qi<QUESTIONS.length;
+  document.getElementById('linkForm').classList.toggle('hidden', !link);
+  document.getElementById('recBar').style.display = link ? 'none' : 'flex';
+  if(link) setTimeout(()=>{ try{document.getElementById('linkIn').focus()}catch(e){} }, 50);
+}
+function add(text, who, extra){
+  const d = document.createElement('div');
+  d.className = 'msg ' + who + (extra ? ' ' + extra : '');
+  d.textContent = text;
+  transcript.push({who, text});
+  onStage(who, text);
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+  if(who.indexOf('bot')===0) inputMode();
+}
+
+let voice = true, t0 = 0, tick = null, lastFollow = false;
+function toggleVoice(){ voice=!voice; document.getElementById('voiceBtn').textContent='Interviewer voice: '+(voice?'On':'Off'); try{ if(!voice) speechSynthesis.cancel(); }catch(e){} }
+function speak(text){
+  if(!voice) return;
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text.replace(/\n+/g,' ')); u.rate=1.05; speechSynthesis.speak(u);}catch(e){}
+}
+function onStage(who, text){
+  const ai=document.getElementById('aiTile'), me=document.getElementById('meTile');
+  if(who.indexOf('bot')===0){
+    lastFollow = false;
+    ai.classList.add('speaking'); me.classList.remove('speaking');
+    document.querySelector('#caption small').textContent='Interviewer';
+    document.getElementById('capText').textContent=text;
+    speak(text);
+    clearTimeout(window._sp); window._sp=setTimeout(()=>ai.classList.remove('speaking'), Math.min(6000, 600+text.length*45));
+  } else {
+    ai.classList.remove('speaking'); me.classList.add('speaking');
+    document.querySelector('#caption small').textContent='You';
+    document.getElementById('capText').textContent=text;
+    clearTimeout(window._sm); window._sm=setTimeout(()=>me.classList.remove('speaking'), 1200);
+  }
+  document.getElementById('qcount').textContent = 'Question '+Math.min(qi+1,QUESTIONS.length)+' of '+QUESTIONS.length;
+}
+function startTimer(){
+  t0=Date.now(); clearInterval(tick);
+  tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);document.getElementById('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');},1000);
+}
+function show(id){ ['landing','interview','results','team'].forEach(x=>document.getElementById(x).classList.toggle('hidden', x!==id)); }
+function setStep(n){ if(!document.getElementById('s1')) return;
+  [1,2].forEach(i=>{
+    const el=document.getElementById('s'+i);
+    el.className='step'+(i<n?' done':i===n?' on':'');
+  });
+}
+
+function startInterview(){
+  if(isUsed()){ showUsed(); return; }
+  clips=[]; subId=window.ME ? ME.uid : 's'+Date.now();
+  qi=0; followed=false; answers={}; transcript=[]; chat.innerHTML='';
+  show('interview'); setStep(1);
+  document.getElementById('meFace').textContent='You'; document.getElementById('meLbl').textContent='Recruiter applicant';
+  camOn(false); try{document.querySelector('#aiTile video').play()}catch(e){}
+  startTimer();
+  add(QUESTIONS[0].q,'bot'); document.getElementById('recBtn').disabled=false; requestCamera();
+}
+
+const hasYear = s => /\b(19|20)\d{2}\b/.test(s) || /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i.test(s) || /\b(last|this) (year|month|quarter|spring|summer|fall|winter)\b/i.test(s);
+const hasCompany = s => /\b(at|for|with)\s+[A-Z][\w&.-]*/.test(s) || /series [a-e]/i.test(s) || /\b(inc|labs|ai|startup|company)\b/i.test(s);
+const hasNumber = s => /\d+/.test(s) || /\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/i.test(s);
+const hasSpecialty = s => /(tech|engineer|software|\bml\b|\bai\b|gtm|sales|go[- ]to[- ]market|marketing|\bops\b|operations|design|product|finance|data)/i.test(s);
+
+function followUp(k, text){
+  if (text.trim().length < 12) return "Could you share a bit more detail?";
+  if (k==='name' && !hasSpecialty(text)) return "Which types of roles do you place most often?";
+  if (k==='linkedin' && !/linkedin\.com\/in\//i.test(text)) return "Could you paste the full link? It should look like linkedin.com/in/your-name";
+  if (k==='years' && !hasNumber(text)) return "Roughly how many years is that?";
+  if (k==='years' && Rubric.rolesFrom(text)==null) return "About how many roles have you placed in total?";
+  if (k==='p1' || k==='p2'){
+    if (!hasCompany(text)) return "Which company was that placement at?";
+    if (!hasYear(text)) return "Roughly when was that placement made?";
+  }
+  return null;
+}
+
+function handle(text){
+  const k = QUESTIONS[qi].k;
+  if (!answers[k]) answers[k+'_first'] = text;
+  answers[k] = (answers[k] ? answers[k] + ' ' : '') + text;
+  add(text,'me');
+  if (k==='name'){ const n=getName(); if(n!=='Applicant'){ document.getElementById('meFace').textContent=n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); document.getElementById('meLbl').textContent=n+' · Recruiter applicant'; } }
+  const fu = followed ? null : followUp(k, text);
+  if (fu){ followed = true; setTimeout(()=>add(fu,'bot','follow'),350); return; }
+  followed = false; qi++;
+  if (qi < QUESTIONS.length){ setTimeout(()=>add(QUESTIONS[qi].q,'bot'),350); }
+  else {
+    const n = getName();
+    setTimeout(()=>add("Thanks, "+n.split(' ')[0]+"! The Contrario team will review your interview and get back to you soon.",'bot'),350);
+    clearInterval(tick);
+    setTimeout(showDone,2600);
+  }
+}
+
+// ---- Local storage for the team view (same browser; production would upload to a server) ----
+const DB={open(){return new Promise((res,rej)=>{const r=indexedDB.open('scorecard',1);r.onupgradeneeded=()=>r.result.createObjectStore('subs',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});},
+  async put(o){const db=await this.open();return new Promise((res,rej)=>{const tx=db.transaction('subs','readwrite');tx.objectStore('subs').put(o);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}};
+let mr=null, mrChunks=[], clips=[], subId=null, fullRec=null, fullChunks=[], fullBlob=null;
+function startFull(){ if(!liveCam||!window.MediaRecorder||!stream||fullRec) return; try{ fullChunks=[]; fullRec=new MediaRecorder(stream); fullRec.ondataavailable=e=>{ if(e.data&&e.data.size) fullChunks.push(e.data); }; fullRec.start(1000); }catch(e){ fullRec=null; } }
+function stopFull(){ return new Promise(res=>{ if(!fullRec){ res(); return; } const r=fullRec; fullRec=null; r.onstop=()=>{ fullBlob=new Blob(fullChunks,{type:r.mimeType||'video/webm'}); res(); }; try{ r.stop(); }catch(e){ res(); } }); }
+function startClip(){
+  if(!liveCam || !window.MediaRecorder || !stream) return;
+  try{ mrChunks=[]; mr=new MediaRecorder(stream); mr.ondataavailable=e=>{ if(e.data&&e.data.size) mrChunks.push(e.data); }; mr.start(); }catch(e){ mr=null; }
+}
+function addPlayback(c){
+  if(!c.url) c.url=URL.createObjectURL(c.blob);
+  const d=document.createElement('div'); d.className='msg me'; d.style.padding='6px'; d.style.background='#111827';
+  d.innerHTML='<video src="'+c.url+'" controls playsinline style="display:block;width:220px;max-width:100%;border-radius:10px;background:#000"></video><span style="display:block;font-size:11px;color:#9ca3af;padding:4px 4px 0">Your recording · tap to replay</span>';
+  const bots=[...chat.children]; const lastMe=bots.filter(x=>x.classList.contains('me')).pop();
+  if(lastMe && lastMe.nextSibling) chat.insertBefore(d, lastMe.nextSibling); else chat.appendChild(d);
+  chat.scrollTop=chat.scrollHeight;
+}
+function stopClip(qText){
+  return new Promise(res=>{
+    if(!mr){ res(); return; }
+    const rec=mr; mr=null;
+    rec.onstop=()=>{ clips.push({q:qText, blob:new Blob(mrChunks,{type:rec.mimeType||'video/webm'})}); res(); };
+    try{ rec.stop(); }catch(e){ res(); }
+  });
+}
+let stream=null, liveCam=false, recording=false, recT0=0, recTick=null, recog=null, heard='';
+async function requestCamera(){
+  if(liveCam) { camOn(true); return; }
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+    const v=document.getElementById('meCam'); v.removeAttribute('src'); v.srcObject=stream; v.muted=true;
+    liveCam=true; camOn(true);
+  }catch(e){
+    liveCam=false;
+    document.getElementById('camOff').textContent='Camera and mic blocked in this preview. Demo footage plays while you record.';
+  }
+}
+document.getElementById('linkForm').addEventListener('submit', e=>{
+  e.preventDefault(); if(busy) return;
+  const inp=document.getElementById('linkIn'); const v=inp.value.trim();
+  if(!v){ err.textContent='Paste your LinkedIn URL first.'; return; }
+  err.textContent=''; inp.value=''; handle(v);
+});
+function toggleRec(){ if(busy) return; recording ? stopRec() : startRec(); }
+function startRec(){
+  startFull();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  startClip();
+  err.textContent='';
+  recording=true; heard=''; micNote='';
+  camOn(true);
+  document.getElementById('meTile').classList.add('speaking');
+  document.getElementById('aiTile').classList.remove('speaking');
+  const b=document.getElementById('recBtn'); b.classList.add('on'); document.getElementById('recLbl').textContent='Stop & submit answer';
+  document.querySelector('#caption small').textContent='You';
+  document.getElementById('capText').textContent='Recording…';
+  recT0=Date.now(); clearInterval(recTick);
+  recTick=setInterval(()=>{ const s=Math.floor((Date.now()-recT0)/1000); document.getElementById('recTime').textContent='● Recording '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' / 2:00'; if(s>=120) stopRec(); },250);
+  startListening();
+}
+let micNote='';
+function startListening(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ micNote='This browser can’t transcribe speech. Use Chrome.'; return; }
+  try{
+    recog=new SR(); recog.continuous=true; recog.interimResults=true; recog.lang='en-US';
+    let finalText='';
+    recog.onresult=(e)=>{
+      let interim='';
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        const r=e.results[i];
+        if(r.isFinal) finalText+=r[0].transcript+' '; else interim+=r[0].transcript;
+      }
+      heard=(finalText+interim).trim();
+      document.getElementById('capText').textContent=heard||'Listening…';
+    };
+    recog.onerror=(e)=>{ if(e.error==='not-allowed'||e.error==='service-not-allowed') micNote='Microphone is blocked in this preview, so I can’t hear you.'; else if(e.error==='network') micNote='Speech service unreachable (no internet?).'; if(micNote) document.getElementById('capText').textContent='🎙 '+micNote+' Open the page in its own Chrome tab to use your voice.'; };
+    recog.onend=()=>{ if(recording && !micNote){ try{ recog.start(); }catch(err){} } };
+    recog.start();
+    document.getElementById('capText').textContent='Listening…';
+  }catch(e){ micNote='Couldn’t start speech capture here.'; }
+}
+function demoAnswer(){
+  const last=chat.lastChild;
+  if(last && last.classList.contains('follow')) return 'It was at Ramp, a Series B fintech, in March 2026.';
+  return SCRIPTS.strong[qi] || "That's everything, thank you.";
+}
+function stopRec(){
+  if(!recording) return;
+  recording=false; clearInterval(recTick);
+  try{ recog && recog.stop(); }catch(e){}
+  const b=document.getElementById('recBtn'); b.classList.remove('on'); document.getElementById('recLbl').textContent='Record answer';
+  document.getElementById('recTime').textContent='Video answers only · up to 2:00';
+  document.getElementById('meTile').classList.remove('speaking');
+  if(!liveCam) camOn(false);
+  b.disabled=true;
+  const lastBot=[...chat.querySelectorAll('.msg.bot')].pop();
+  const qLabel = QUESTIONS[Math.min(qi,QUESTIONS.length-1)].k;
+  const clipDone = stopClip(lastBot ? lastBot.textContent : QUESTIONS[Math.min(qi,QUESTIONS.length-1)].q);
+  setTimeout(async ()=>{
+    await clipDone;
+    const myClip = clips.length && !clips[clips.length-1].shown ? clips[clips.length-1] : null;
+    const said=(heard||'').trim();
+    if(said){ handle(said); }
+    else {
+      const note = micNote || 'I didn’t catch any speech.';
+      err.textContent = note + ' Using a sample answer for this demo. Open the page in its own Chrome tab to use your voice.';
+      handle(demoAnswer());
+    }
+    b.disabled = qi>=QUESTIONS.length;
+  }, 700);
+}
+
+function camOn(on){
+  const v=document.getElementById('meCam'); if(!v) return;
+  v.style.display=on?'block':'none'; document.getElementById('camOff').style.display=on?'none':'block';
+  document.getElementById('meFace').style.display=on?'none':'flex';
+  if(on){ try{ v.play(); }catch(e){} }
+}
+function autoRun(kind){
+  startInterview(); busy = true; camOn(kind==='strong');
+  const lines = SCRIPTS[kind].slice();
+  const followAnswers = kind==='weak' ? ["Recruiting.","Will send later.","Some years.","A startup.","To earn more."] : [];
+  let fi = 0;
+  function next(){
+    if (qi >= QUESTIONS.length){ busy=false; return; }
+    const last = chat.lastChild;
+    const t = (last && last.classList.contains('follow')) ? (followAnswers[fi++] || "That's all I have.") : lines.shift();
+    if (t===undefined){ busy=false; return; }
+    handle(t);
+    setTimeout(next, voice ? 3200 : 1100);
+  }
+  setTimeout(next, 900);
+}
+
+function getName(){
+  if(window.MEPROFILE && MEPROFILE.name) return MEPROFILE.name;
+  const raw = (answers.name_first||'').replace(/[’‘]/g,"'");
+  const STOP = /^(a|an|the|i|i'm|im|and|recruiter|gtm|tech|operations|ops|sales|technical|go|from|here|with)$/i;
+  const m = raw.match(/(?:my name is|my name's|name is|i'm|i am|this is|it's)\s+([A-Za-z][a-z'-]+)(?:\s+([A-Z][a-z'-]+))?/i);
+  let words = [];
+  if (m && !STOP.test(m[1])) words = [m[1], m[2] && !STOP.test(m[2]) ? m[2] : ''].filter(Boolean);
+  else words = raw.replace(/^(hi|hello|hey)( there)?[,!.\s]*/i,'').split(/[,.;!?]|\s+/).filter(w => w && !STOP.test(w)).slice(0,1);
+  const n = words.map(w => w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join(' ');
+  return n || 'Applicant';
+}
+function getSpecialty(){ return Rubric.specialtyOf(answers.name||''); }
+function getSpecialtyOld(){
+  const a = (answers.name||'').toLowerCase();
+  const near = a.match(/(?:i'?m|i am|am a|as a)\s+(?:an?\s+)?([a-z -]{2,30}?)\s+recruiter/);
+  const t = near ? near[1] : a;
+  if (/(gtm|go[- ]to[- ]market|sales|account exec|marketing)/.test(t)) return 'GTM Recruiter';
+  if (/(engineer|software|tech|\bml\b|\bai\b|data)/.test(t)) return 'Tech Recruiter';
+  if (/(\bops\b|operations|finance|bizops)/.test(t)) return 'Operations Recruiter';
+  if (t!==a) return getSpecialtyFrom(a);
+  return 'Specialty unclear';
+}
+function getSpecialtyFrom(a){
+  if (/(gtm|go[- ]to[- ]market|sales|account exec|marketing)/.test(a)) return 'GTM Recruiter';
+  if (/(engineer|software|tech|\bml\b|\bai\b|data)/.test(a)) return 'Tech Recruiter';
+  if (/(\bops\b|operations|finance|bizops)/.test(a)) return 'Operations Recruiter';
+  return 'Specialty unclear';
+}
+function getYears(){
+  const m = (answers.years||'').match(/\d+/);
+  if (m) return parseInt(m[0],10);
+  const words = {one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+  const w = (answers.years||'').toLowerCase().match(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/);
+  return w ? words[w[1]] : null;
+}
+
+function score(){
+  const R = Rubric.scoreRubric({nameAns:answers.name||'', yearsAns:answers.years||'', p1:answers.p1||'', why:answers.why||'', li:answers.linkedin||'', transcript});
+  return {total:R.total, verdict:R.verdict, flags:R.flags, y:R.years, roles:R.roles, rubric:R};
+}
+
+function esc(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+async function showDone(){
+  await stopFull();
+  const r = score(), name = getName(), first = name.split(' ')[0];
+  const cls = r.verdict==='Approved'?'ok':r.verdict==='Review'?'rev':'no';
+  const label = r.verdict==='Approved'?'Strong match':r.verdict==='Review'?'Needs review':'Not a match yet';
+  const bar = (l,v,m)=>`<div class="bar"><div class="t"><span>${l}</span><span>${v}/${m}</span></div><div class="track"><div class="fill" style="width:${v/m*100}%"></div></div></div>`;
+  const tips = {
+    "Specialty is unclear":"Name the roles you recruit for, like tech, GTM, or operations.",
+    "Years of experience not given":"Say how many years you have been recruiting.",
+    "Less than 2 years of recruiting":"Contrario usually looks for 2+ years of recruiting.",
+    "Placement: no company named":"Name the company where you placed the candidate.",
+    "Placement: no date given":"Say roughly when the placement happened.",
+    "No LinkedIn profile given":"Share your full LinkedIn URL.",
+    "Answers are very short or generic":"Give a full sentence with specifics for each answer."
+  };
+  window._result = {name, r};
+  const liM=(answers.linkedin||'').match(/(https?:\/\/)?(www\.)?linkedin\.com\/in\/[\w-]+/i);
+  const sub={id:subId||('s'+Date.now()), name, spec:getSpecialty(), y:r.y, yearsText:answers.years||'', li: liM?liM[0]:'',
+    p1:answers.p1||'', why:answers.why||'', nameAns:answers.name||'', roles:r.roles, total:r.total, verdict:r.verdict, flags:r.flags,
+    transcript:transcript.slice(), clips:clips.slice(), full:fullBlob, demoFootage:!liveCam, email:'', status:'Awaiting review', createdAt:Date.now(),
+    length:document.getElementById('timer').textContent};
+  window._sub=sub;
+  if(window.ME){ sub.email=ME.email; sub.uid=ME.uid; }
+  setTimeout(()=>DB.put(sub).catch(()=>{}), 300);
+  if(window.ME){
+    // Save to Firebase so Contrario's team sees it from any device. Video stays on this device in the prototype.
+    const c=Object.assign({}, sub); delete c.full;
+    c.clips=(sub.clips||[]).map(x=>({q:x.q})); c.hasVideo=!!(sub.full||(sub.clips||[]).length);
+    FB.saveInterview(ME.uid, JSON.parse(JSON.stringify(c))).catch(err=>console.warn('save failed',err));
+  }
+  document.getElementById('results').innerHTML = `
+    <h2>Thanks${first && first!=='Applicant' ? ', '+esc(first) : ''}! Your interview is submitted.</h2>
+    <p class="sub">Contrario’s team will review your video interview. Leave your email so they can reach you with next steps.</p>
+    <form id="emailForm" class="dash" style="display:flex;flex-direction:column;gap:10px;margin-top:0">
+      <label for="emailIn" style="font-size:14px;font-weight:600">Your email</label>
+      <div class="row" style="flex-wrap:nowrap">
+        <input id="emailIn" type="email" autocomplete="email" placeholder="you@example.com" style="flex:1;min-width:0;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #d1d5db;border-radius:10px;min-height:48px">
+        <button class="primary" type="submit">Submit</button>
+      </div>
+      <span id="emailMsg" style="font-size:13px;color:#6b7280">Your results go straight to Contrario’s team. They’ll reach out if it’s a fit.</span>
+    </form>
+    <p style="font-size:14px;color:#555;margin-top:14px">Interview length: ${document.getElementById('timer').textContent} · ${QUESTIONS.length} questions answered</p>
+    ${fullBlob ? '<div class="dash"><b style="font-size:14px">Your full interview</b><video src="'+URL.createObjectURL(fullBlob)+'" controls playsinline style="display:block;width:100%;margin-top:10px;border-radius:12px;background:#000"></video><div style="font-size:12px;color:#6b7280;margin-top:6px">All of your answers in one video. Contrario’s team receives this recording.</div></div>' : ''}`;
+  document.getElementById('emailForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const em = document.getElementById('emailIn').value.trim(), msg = document.getElementById('emailMsg');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ msg.style.color='#a32d2d'; msg.textContent='Enter a valid email address.'; return; }
+    if(window._sub){ window._sub.email=em; DB.put(window._sub).catch(()=>{}); }
+    document.getElementById('emailForm').innerHTML = '<p style="margin:0;font-size:15px;color:#27500a">✓ Thanks! Your interview and email were sent to Contrario’s team. They’ll be in touch at '+esc(em)+' if it’s a fit.</p>';
+  });
+  if(window.ME){ document.getElementById('emailForm').outerHTML='<p style="margin:0;font-size:15px;color:#27500a">✓ Your interview was sent to Contrario’s team. They’ll be in touch at <b>'+esc(ME.email)+'</b> if it’s a fit.</p>'; }
+  show('results'); setStep(2);
+}
+function showResults(){
+  const r = score(), name = getName(), spec = getSpecialty();
+  const strength = r.plc>=25 ? "A placement with a named company and date" :
+                   r.exp>=20 ? (r.y+" years of recruiting experience") :
+                   r.spec===25 ? "Clear recruiting specialty" : "None stood out";
+  const liM = (answers.linkedin||'').match(/(https?:\/\/)?(www\.)?linkedin\.com\/in\/[\w-]+/i);
+  const sub = {id:Date.now(), name, spec, li: liM ? liM[0] : '', y:r.y, yearsText:answers.years||'',
+    p1:answers.p1||'', p2:answers.p2||'', source:answers.source||'', why:answers.why||'',
+    s:{spec:r.spec,exp:r.exp,plc:r.plc,comm:r.comm}, total:r.total, verdict:r.verdict, flags:r.flags,
+    strength, transcript:transcript.slice(), when:'Just now', isNew:true, status:'Awaiting review'};
+  SUBS.unshift(sub);
+  renderDetail(sub, true);
+}
+
+function renderDetail(sub, fromInterview){
+  const cls = sub.verdict==='Approved'?'ok':sub.verdict==='Review'?'rev':'no';
+  const bar = (label,v,max)=>`<div class="bar"><div class="t"><span>${label}</span><span>${v}/${max}</span></div><div class="track"><div class="fill" style="width:${v/max*100}%"></div></div></div>`;
+  const yrs = sub.y===null ? 'Not given' : sub.y+(sub.y===1?' yr':' yrs');
+  const slackText =
+`New recruiter interview: ${sub.verdict}
+Name: ${sub.name}
+LinkedIn: ${sub.li || 'Not provided'}
+Specialty: ${sub.spec} | Experience: ${yrs}
+Score: ${sub.total}/100
+Top strength: ${sub.strength}
+Flags: ${sub.flags.length ? sub.flags.join('; ') : 'None'}`;
+  window._cur = sub;
+  document.getElementById('results').innerHTML = `
+    ${fromInterview ? '<p style="margin:0 0 12px;font-size:14px;color:#27500a">Interview submitted. Here is what the Contrario team sees.</p>' : '<button class="ghost" style="padding:6px 12px;font-size:13px;margin-bottom:12px" onclick="openTeam()">Back to all submissions</button>'}
+    <div class="hdr" style="font-size:13px;color:#666;margin-bottom:4px">Contrario team view · Video submission</div>
+    <h2>${esc(sub.name)}</h2>
+    <p class="score">${sub.total}/100 <span class="badge ${cls}">${sub.verdict}</span></p>
+    <div class="tile" style="aspect-ratio:16/7;margin:12px 0"><div class="rec" style="background:rgba(0,0,0,.55)">Recording · ${sub.transcript.length ? Math.max(3,Math.round(sub.transcript.length/2.5)) : 5} min</div><div class="face" style="background:#5f5e5a">${esc(initials(sub.name))}</div><div class="lbl">${esc(sub.name)} · video interview</div></div>
+    <div class="bars">
+      ${bar('Specialty fit',sub.s.spec,25)}${bar('Experience',sub.s.exp,25)}${bar('Verified placements',sub.s.plc,30)}${bar('Communication',sub.s.comm,20)}
+    </div>
+    <b>Flags</b>
+    ${sub.flags.length ? '<ul class="flags">'+sub.flags.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>' : '<p style="margin:4px 0;font-size:14px">None</p>'}
+    <div class="dash">
+      <div class="hdr" style="font-size:13px;color:#666;margin-bottom:8px">Recruiter profile</div>
+      <table class="prof">
+        <tr><th>Name</th><td>${esc(sub.name)}</td></tr>
+        <tr><th>Specialty</th><td>${esc(sub.spec)}</td></tr>
+        <tr><th>LinkedIn</th><td>${sub.li ? '<a href="https://'+esc(sub.li.replace(/^https?:\/\//,''))+'">'+esc(sub.li)+'</a>' : '<span style="color:#a32d2d">Not provided</span>'}</td></tr>
+        <tr><th>Experience</th><td>${esc(yrs)}${sub.yearsText ? ' · '+esc(sub.yearsText) : ''}</td></tr>
+        <tr><th>Placement 1</th><td>${esc(sub.p1)}</td></tr>
+        <tr><th>Placement 2</th><td>${esc(sub.p2)}</td></tr>
+        <tr><th>How they source</th><td>${esc(sub.source)}</td></tr>
+        <tr><th>Why Contrario</th><td>${esc(sub.why)}</td></tr>
+      </table>
+      <details class="tx"><summary>Interview transcript (${sub.transcript.length} messages)</summary>
+        ${sub.transcript.map(m=>'<div class="msg '+(m.who==='me'?'me':'bot')+'" style="margin:6px 0;max-width:90%">'+esc(m.text)+'</div>').join('')}
+      </details>
+    </div>
+    <div class="slack">
+      <div class="hdr">Slack · #recruiter-vetting · sent by your Grok Slack bot</div>
+      <div class="bubble"><div class="avatar">RV</div><div>
+        <div class="name">Recruiter Vetting Bot</div>
+        <div class="body">${esc(slackText)}</div>
+        <div class="row" style="margin-top:10px" id="decide">
+          ${sub.status==='Awaiting review' ? `<button class="primary" onclick="approve()">${sub.verdict==='Approved'?'Approve':'Approve anyway'}</button>
+          <button class="ghost" onclick="override()">${sub.verdict==='Approved'?'Override':'Keep '+sub.verdict.toLowerCase()}</button>` : '<span style="font-size:13px;color:#555">Status: '+esc(sub.status)+'</span>'}
+        </div>
+        <div id="after"></div>
+      </div></div>
+    </div>
+    <div class="row" style="margin-top:18px">
+      <button class="primary" onclick="openTeam()">See all video submissions</button>
+      <button class="ghost" onclick="reset()">Start a new interview</button>
+    </div>`;
+  show('results'); setStep(2);
+  window._name = sub.name;
+  window.scrollTo(0,0);
+}
+
+function initials(n){ return n.split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+
+const T = (pairs)=>pairs.map(([who,text])=>({who,text}));
+const SUBS = [
+  {id:1,name:'Priya Nair',spec:'Tech Recruiter',li:'linkedin.com/in/priya-nair-demo',y:7,yearsText:'7 years, last 3 independent',
+   p1:'Placed a Staff ML Engineer at a Series B AI infra startup in February 2026.',p2:'Placed a Founding Full-Stack Engineer at a seed-stage YC company in October 2025.',
+   source:'GitHub, ML conference speaker lists, and referrals from past placements.',why:'Contrario has the best AI startup roles and pays fast.',
+   s:{spec:25,exp:25,plc:30,comm:17},total:97,verdict:'Approved',flags:[],strength:'Two placements with a named company and date',
+   transcript:T([['bot','What is your full name and recruiting specialty?'],['me','Priya Nair, technical recruiter for ML and infra engineers.'],['bot','Tell me about a recent placement.'],['me','Placed a Staff ML Engineer at a Series B AI infra startup in February 2026.']]),when:'2 hours ago',status:'Awaiting review'},
+  {id:2,name:'Marcus Webb',spec:'GTM Recruiter',li:'linkedin.com/in/marcus-webb-demo',y:5,yearsText:'5 years',
+   p1:'Placed a Founding AE at a Series A dev tools company in January 2026.',p2:'Placed a Head of Sales at a Series B fintech in August 2025.',
+   source:'LinkedIn Recruiter and a private network of top AEs.',why:'Want more founder-direct roles.',
+   s:{spec:25,exp:25,plc:30,comm:14},total:94,verdict:'Approved',flags:[],strength:'Two placements with a named company and date',
+   transcript:T([['bot','What is your full name and recruiting specialty?'],['me','Marcus Webb, GTM recruiter.'],['bot','Tell me about a recent placement.'],['me','Founding AE at a Series A dev tools company in January 2026.']]),when:'Yesterday',status:'Awaiting review'},
+  {id:3,name:'Elena Ruiz',spec:'Operations Recruiter',li:'linkedin.com/in/elena-ruiz-demo',y:3,yearsText:'3 years',
+   p1:'Placed a BizOps lead at a startup last spring.',p2:'Placed a Chief of Staff at a Series A company.',
+   source:'Referrals and LinkedIn.',why:'Looking for more roles.',
+   s:{spec:25,exp:20,plc:15,comm:7},total:67,verdict:'Review',flags:['Placement 1: no company named','Placement 2: no date given','Answers are very short or generic'],strength:'3 years of recruiting experience',
+   transcript:T([['bot','Tell me about a recent placement.'],['me','Placed a BizOps lead at a startup last spring.'],['bot','Which company was that placement at?'],['me','I would rather not say.']]),when:'Yesterday',status:'Awaiting review'},
+  {id:4,name:'Tom Becker',spec:'Specialty unclear',li:'',y:1,yearsText:'about a year',
+   p1:'Some engineers.',p2:'A few people at startups.',source:'LinkedIn.',why:'Side income.',
+   s:{spec:8,exp:12,plc:0,comm:7},total:27,verdict:'Reject',flags:['Specialty is unclear','Less than 2 years of recruiting','Placement 1: no company named','Placement 1: no date given','No LinkedIn profile given'],strength:'None stood out',
+   transcript:T([['bot','Tell me about a recent placement.'],['me','Some engineers.'],['bot','Which company was that placement at?'],['me','Not sure.']]),when:'2 days ago',status:'Awaiting review'}
+];
+let teamFilter = 'All';
+
+function openTeam(){
+  const list = SUBS.filter(x=>teamFilter==='All'||x.verdict===teamFilter).sort((a,b)=>b.total-a.total);
+  const count = v => SUBS.filter(x=>x.verdict===v).length;
+  const top = SUBS.filter(x=>x.total>=85).length;
+  document.getElementById('team').innerHTML = `
+    <div class="hdr" style="font-size:13px;color:#666;margin-bottom:4px">Contrario team view</div>
+    <h2>Recruiter video submissions</h2>
+    <div class="kpis">
+      <div><b>${SUBS.length}</b>Submissions</div>
+      <div><b>${top}</b>Stand-outs (85+)</div>
+      <div><b>${count('Approved')}</b>Approved</div>
+      <div><b>${count('Review')}</b>Needs review</div>
+    </div>
+    <div class="row" style="margin:12px 0">
+      ${['All','Approved','Review','Reject'].map(f=>`<button class="${f===teamFilter?'primary':'ghost'}" style="padding:6px 12px;font-size:13px" onclick="teamFilter='${f}';openTeam()">${f}</button>`).join('')}
+    </div>
+    <div class="list">
+      ${list.map(x=>{
+        const cls = x.verdict==='Approved'?'ok':x.verdict==='Review'?'rev':'no';
+        return `<button class="sub" onclick="viewSub(${x.id})">
+          <span class="thumb">${esc(initials(x.name))}<i>Play</i></span>
+          <span class="meta"><b>${esc(x.name)}${x.total>=85?' <span class="star">Stand-out</span>':''}${x.isNew?' <span class="new">New</span>':''}</b>
+          <span>${esc(x.spec)} · ${x.y===null?'Experience not given':x.y+(x.y===1?' yr':' yrs')} · ${esc(x.when)}</span>
+          <span style="color:#777">${esc(x.status)}</span></span>
+          <span class="sc"><b>${x.total}</b><span class="badge ${cls}" style="margin:0">${x.verdict}</span></span>
+        </button>`;}).join('') || '<p>No submissions here.</p>'}
+    </div>
+    <p class="note" style="margin-top:14px">Sorted by AI score, highest first. Your Grok Slack bot posts each new submission to #recruiter-vetting. Sample submissions are fictional.</p>
+    <div class="row"><button class="ghost" onclick="reset()">Back to the recruiter interview</button></div>`;
+  show('team'); setStep(2); window.scrollTo(0,0);
+}
+function viewSub(id){ const x = SUBS.find(s=>s.id===id); if(x){ x.isNew=false; renderDetail(x,false);} }
+
+function approve(){
+  if(window._cur) window._cur.status='Approved by team';
+  document.getElementById('decide').innerHTML = '<span style="font-size:13px;color:#27500a">Team approved this recruiter.</span>';
+  setStep(3);
+  const first = window._name.split(' ')[0];
+  document.getElementById('after').innerHTML = `
+    <div class="slack" style="margin-top:12px;background:#fff">
+      <div class="hdr">Slack · Direct message to ${esc(window._name)}</div>
+      <div class="body">Congrats, ${esc(first)}! You're approved to join Contrario. Pick a time to meet the team and get onboarded:</div>
+      <div class="slots">
+        ${['Thu, Nov 19 · 2:00 PM PT','Fri, Nov 20 · 10:00 AM PT','Mon, Nov 23 · 1:00 PM PT'].map(s=>`<button class="slot" onclick="book('${s}')">${s}</button>`).join('')}
+      </div>
+    </div>`;
+}
+function book(slot){
+  document.getElementById('after').innerHTML += `
+    <div class="slack" style="margin-top:12px">
+      <div class="hdr">Slack · #recruiter-vetting</div>
+      <div class="body">Onboarding call booked with ${esc(window._name)} on ${esc(slot)}.</div>
+    </div>`;
+  document.querySelectorAll('.slot').forEach(b=>b.disabled=true);
+}
+function override(){
+  if(window._cur) window._cur.status='Team decision recorded';
+  document.getElementById('decide').innerHTML = '<span style="font-size:13px;color:#633806">Team decision recorded. The recruiter will not be contacted until the team follows up.</span>';
+}
+function reset(){ showUsed(); }
+function isUsed(){ return !!window.ALREADY; }
+function showUsed(){
+  document.getElementById('results').innerHTML = '<h2>Your interview is complete.</h2><p class="sub">Each account gets one interview, so it can’t be retaken. Contrario’s team has your answers and will reach out by email if it’s a fit.</p><p style="margin-top:12px"><a href="#" onclick="FB.logOut().then(()=>location.href=\'/\');return false">Log out</a></p>';
+  show('results');
+}
+</script>
+</body>
+</html>

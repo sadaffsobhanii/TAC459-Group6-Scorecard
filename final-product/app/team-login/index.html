@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0B0F19">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scorecard">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/icon-180.png">
+
+<title>Contrario team sign-in · Scorecard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#FAFAFA;color:#111827;min-height:100vh;display:flex;flex-direction:column}
+header{background:#0B0F19;border-bottom:1px solid #1F2937}
+header .in{max-width:430px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:500;font-size:17px;color:#F9FAFB;text-decoration:none}
+.brand span{width:26px;height:26px;border-radius:6px;border:1.5px solid #F9FAFB;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+header a.back{color:#D1D5DB;font-size:14px;text-decoration:none}
+main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:32px 16px}
+.card{width:100%;max-width:420px;background:#FFFFFE;border:1px solid #E5E7EB;border-radius:16px;padding:36px 28px;display:flex;flex-direction:column;gap:20px}
+.tag{align-self:flex-start;border:1px solid #D1D5DB;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:500;letter-spacing:1.5px;color:#374151}
+h1{margin:0;font-size:32px;font-weight:500;letter-spacing:-1px}
+p{margin:0;font-size:15px;line-height:1.6;color:#4B5563}
+label{font-size:13px;font-weight:500;display:flex;flex-direction:column;gap:8px}
+input{min-height:56px;border-radius:10px;border:1px solid #D1D5DB;padding:0 16px;font:500 24px Inter,sans-serif;letter-spacing:8px;text-align:center;background:#FFFFFE;color:#111827}
+input:focus{outline:2px solid #111827;outline-offset:1px}
+input.bad{border-color:#B42318}
+.msg{font-size:13px;color:#6B7280;min-height:18px}
+.msg.bad{color:#B42318}.msg.ok{color:#166534}
+button{min-height:52px;border-radius:8px;border:0;background:#111827;color:#F9FAFB;font:500 16px Inter,sans-serif;cursor:pointer}
+.note{text-align:center;font-size:13px;color:#6B7280}
+
+/* ---- App shell: full screen on a phone, phone-shaped on a laptop ---- */
+html{background:#0B0F19}
+body.app{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;background:#FAFAFA;position:relative}
+@media (min-width:600px){ body.app{margin:24px auto;min-height:calc(100vh - 48px);border-radius:36px;overflow:hidden;box-shadow:0 0 0 10px #1F2937,0 30px 80px rgba(0,0,0,.5)} }
+input.field{font:400 16px Inter,sans-serif;letter-spacing:0;text-align:left;min-height:50px}
+.tabs{display:flex;background:#F3F4F6;border-radius:10px;padding:4px;gap:4px}
+.tabs button{flex:1;min-height:40px;background:transparent;color:#4B5563;font-size:14px;border-radius:7px}
+.tabs button.on{background:#FFFFFE;color:#111827;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.hidden{display:none!important}
+a{color:#111827}
+input.code{font:500 24px Inter,sans-serif;letter-spacing:8px;text-align:center}
+</style>
+</head>
+<body class="app">
+<header><div class="in"><a class="brand" href="https://contrario-scorecard.pages.dev"><span>S</span>Scorecard</a><a class="back" href="https://contrario-scorecard.pages.dev">Home</a></div></header>
+<main>
+  <form class="card" id="codeForm" novalidate>
+    <span class="tag">INTERNAL · CONTRARIO TEAM</span>
+    <h1>Contrario team</h1>
+    <p>Enter your team code to create your team account and review every recruiter interview.</p>
+    <label for="code">Team code
+      <input class="code" id="code" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••">
+    </label>
+    <div class="msg" id="codeMsg" aria-live="polite">Demo code: 2244</div>
+    <button type="submit">Continue</button>
+    <div class="note">Already on the team? <a href="#" id="toLogin">Log in</a><br>Recruiters: <a href="/">use your invite code here</a>.</div>
+  </form>
+
+  <form class="card hidden" id="f" novalidate>
+    <span class="tag" id="tag">STEP 2 OF 2 · TEAM ACCOUNT</span>
+    <h1 id="title">Create your team account</h1>
+    <p id="lead">Your account shows who on the team reviewed and decided on each recruiter.</p>
+    <div class="tabs" role="tablist">
+      <button type="button" id="tSign" class="on" role="tab">Create account</button>
+      <button type="button" id="tLog" role="tab">Log in</button>
+    </div>
+    <label id="nameRow">Full name<input class="field" id="name" autocomplete="name" placeholder="Your name"></label>
+    <label>Work email<input class="field" id="email" type="email" autocomplete="email" placeholder="you@contrario.ai"></label>
+    <label>Password<input class="field" id="pw" type="password" autocomplete="new-password" placeholder="At least 6 characters"></label>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <button type="submit" id="go">Create account and open reviews</button>
+    <div class="note">For Contrario’s internal team only.</div>
+  </form>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/fb-config.js"></script>
+<script src="/fb.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let codeOk=false, mode='signup';
+function showAccount(m){ $('codeForm').classList.add('hidden'); $('f').classList.remove('hidden'); setMode(m); }
+function setMode(m){
+  mode=m; const s=m==='signup';
+  $('tSign').classList.toggle('on',s); $('tLog').classList.toggle('on',!s);
+  $('nameRow').classList.toggle('hidden',!s);
+  $('title').textContent = s ? 'Create your team account' : 'Welcome back';
+  $('lead').textContent = s ? 'Your account shows who on the team reviewed and decided on each recruiter.' : 'Log in to review recruiter interviews and accounts.';
+  $('tag').textContent = s ? 'STEP 2 OF 2 · TEAM ACCOUNT' : 'CONTRARIO TEAM LOG IN';
+  $('go').textContent = s ? 'Create account and open reviews' : 'Log in';
+  $('pw').setAttribute('autocomplete', s ? 'new-password' : 'current-password');
+  $('msg').className='msg'; $('msg').textContent = (s && !codeOk) ? 'Enter the team code first to create an account.' : '';
+}
+$('code').addEventListener('input',()=>{ $('code').classList.remove('bad'); $('codeMsg').className='msg'; $('codeMsg').textContent='Demo code: 2244'; });
+$('codeForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if($('code').value.trim()==='2244'){ codeOk=true; $('codeMsg').className='msg ok'; $('codeMsg').textContent='✓ Code accepted.'; setTimeout(()=>showAccount('signup'),400); }
+  else { $('code').classList.add('bad'); $('codeMsg').className='msg bad'; $('codeMsg').textContent='That code isn’t right. Ask your Contrario lead for the team code.'; }
+});
+$('toLogin').onclick=e=>{ e.preventDefault(); showAccount('login'); };
+$('tSign').onclick=()=>{ if(!codeOk){ $('f').classList.add('hidden'); $('codeForm').classList.remove('hidden'); return; } setMode('signup'); };
+$('tLog').onclick=()=>setMode('login');
+function bad(t){ $('msg').className='msg bad'; $('msg').textContent=t; }
+$('f').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const name=$('name').value.trim(), email=$('email').value.trim(), pw=$('pw').value;
+  if(mode==='signup'){
+    if(!codeOk) return bad('Enter the team code first.');
+    if(name.split(/\s+/).length<2) return bad('Enter your first and last name.');
+  }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad('Enter a valid email address.');
+  if(pw.length<6) return bad('Use a password with at least 6 characters.');
+  $('go').disabled=true; $('msg').className='msg'; $('msg').textContent = mode==='signup' ? 'Creating your team account…' : 'Logging in…';
+  try{
+    if(mode==='signup') await FB.teamSignUp(name,email,pw); else await FB.teamLogIn(email,pw);
+    try{ localStorage.setItem('scorecardTeam','1'); }catch(err){}
+    $('msg').className='msg ok'; $('msg').textContent='✓ Opening the review dashboard…';
+    setTimeout(()=>location.href='/team/',500);
+  }catch(err){ bad(FB.friendly(err)); }
+  $('go').disabled=false;
+});
+(async()=>{
+  if(location.search.includes('signout')){ try{ localStorage.removeItem('scorecardTeam'); }catch(e){} await FB.teamLogOut(); return; }
+  if(location.search.includes('login')) showAccount('login');
+  const t=await FB.team(); if(t) location.replace('/team/');
+})();
+</script>
+</body>
+</html>
