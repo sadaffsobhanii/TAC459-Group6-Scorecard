@@ -201,7 +201,10 @@ python3 -m http.server 8001                     # open http://localhost:8001
 
 **Rev. 1 · Nov 15.** The whole team built one shared MVP before splitting into pairs. It was written mostly by hand, with limited AI coding help: **a simple web page that answers one recruiter question about one sample role brief with one real AI model call.** All three prototypes reused its parts: the sample role brief, the "answer only from the brief" prompt and the API call.
 
-- How it worked, and what each prototype reused: [`mvp/`](mvp/)
+- **Source code:** [`mvp/role-brief-copilot-v1/`](mvp/role-brief-copilot-v1/), the earliest saved version of the MVP idea (Role Brief Copilot v1, committed Nov 22). The Nov 15 code itself wasn't saved separately.
+- **Screenshots of the original design and how each prototype grew from it:** [`mvp/`](mvp/)
+
+![MVP: answer only from the brief](mvp/screenshots/01-answer-only-from-the-brief.png)
 
 ---
 
