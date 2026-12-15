@@ -207,7 +207,7 @@ python3 -m http.server 8001                     # open http://localhost:8001
 
 ## 7. The three prototypes
 
-Each pair built one prototype on top of the MVP. We compared all three, and Prototype 2 became Scorecard.
+Each pair built one prototype on top of the MVP. We compared all three, and Prototype 2 became Scorecard. All three are in [`prototypes/`](prototypes/), each with its own README and setup steps.
 
 ### Prototype 1: Role Brief Copilot
 
@@ -215,7 +215,7 @@ A Slack bot that answers recruiters' questions about a role right away, using th
 
 - **AI:** Grok API + retrieval over the role brief (RAG); never guesses; internal sections are stripped before anything reaches the model.
 - **Stack:** Python, Slack Bolt (Socket Mode), Grok API, 26 unit tests.
-- **Code:** https://github.com/sadaffsobhanii/TAC459---Prototype-1
+- **Code:** [`prototypes/prototype-1-role-brief-copilot/`](prototypes/prototype-1-role-brief-copilot/) (original repo: https://github.com/sadaffsobhanii/TAC459---Prototype-1)
 - **Video:** [Watch on Google Drive](https://drive.google.com/file/d/14c7JacEN9s_hDbDKV5cEjG8tW2C8TsC_/view?usp=sharing)
 - **Feedback we got:** put the agent on the website for recruiters (browse roles, ask questions, submit candidates) and keep Slack for founders.
 
@@ -242,7 +242,7 @@ A chat that turns a founder's messy hiring notes into a clear role brief and a 1
 
 - **AI:** Grok API with structured function calling; responses validated with zod; scorecard weights always total 100.
 - **Stack:** Next.js, TypeScript, Grok API.
-- **Code:** https://github.com/armansahi/TAC459-Prototype-3
+- **Code:** [`prototypes/prototype-3-founder-intake/`](prototypes/prototype-3-founder-intake/) (original repo: https://github.com/armansahi/TAC459-Prototype-3)
 
 ### How they compare
 
@@ -284,7 +284,8 @@ Full two-page roadmap: [docs/ROADMAP.md](docs/ROADMAP.md) · [PDF](docs/Scorecar
 | Final presentation | [Google Drive](https://docs.google.com/presentation/d/1Y1NyhcYucWqfzNsgiha5g_MZQsPd-78q/edit?usp=sharing) |
 | Scoring rubric | [docs/scoring-rubric.md](docs/scoring-rubric.md) |
 | Roadmap | [docs/ROADMAP.md](docs/ROADMAP.md) |
-| Prototype 1 repo | https://github.com/sadaffsobhanii/TAC459---Prototype-1 |
-| Prototype 3 repo | https://github.com/armansahi/TAC459-Prototype-3 |
+| Prototype 1 | [prototypes/prototype-1-role-brief-copilot](prototypes/prototype-1-role-brief-copilot/) |
+| Prototype 2 | [prototypes/prototype-2-recruiter-vetting](prototypes/prototype-2-recruiter-vetting/) |
+| Prototype 3 | [prototypes/prototype-3-founder-intake](prototypes/prototype-3-founder-intake/) |
 
 Thank you to Arya, Aditya and the Contrario team, and to Prof. Allen and our TA.
